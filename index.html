@@ -151,10 +151,21 @@ body {
 }
 
 .header-center {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  flex: 1 1 0;
+  min-width: 0;
   text-align: center;
+  overflow: hidden;
+}
+.header-center .app-title,
+.header-center .app-subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-brand { flex-shrink: 0; }
+.header-actions { flex: 0 1 auto; min-width: 0; }
+@media (max-width: 1100px) {
+  .header-center .app-subtitle { display: none; }
 }
 
 .app-title {
