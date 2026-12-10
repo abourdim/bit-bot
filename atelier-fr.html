@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier « Discute avec ton robot » · IA et micro:bit · à imprimer</title>
+<link rel="icon" href="assets/logo-wdiy.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* A4 booklet: one .page per sheet. Print from the browser (Ctrl+P), A4, margins "none", background graphics on. */
+@page{size:A4;margin:0}
+:root{
+  --ink:#1e1b4b; --soft:#5e6a90; --line:#cfd3ff; --sky:#eef0ff;
+  --orange:#6366f1; --blue:#4f46e5; --pink:#e83e8c; --purple:#7c5cff;
+  --green:#22c55e; --yellow:#facc15; --red:#ef4444; --case:#1f2440; --app:#0b1226;
+  --kid:"Baloo Bhaijaan 2","Comic Sans MS",system-ui,sans-serif; --ui:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{background:#8a93ad}
+body{margin:0;color:var(--ink);font:500 11.5pt/1.45 var(--ui);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;overflow:hidden;padding:16mm 16mm 18mm;box-shadow:0 6px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
+@media print{html{background:#fff}.page{margin:0;box-shadow:none;break-after:page}.noprint{display:none!important}}
+.noprint{position:fixed;top:14px;right:14px;z-index:9;display:flex;gap:8px}
+.noprint a,.noprint button{font:700 14px var(--ui);background:var(--ink);color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer;text-decoration:none}
+.noprint button{background:var(--orange)}
+
+/* page frame */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6mm}
+.top img{height:13mm}
+.tag{font:800 8.5pt var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--orange);padding:1.4mm 3.4mm;border-radius:99px}
+.tag.blue{background:var(--blue)} .tag.s1{background:#16a34a} .tag.s2{background:var(--blue)} .tag.s3{background:var(--purple)}
+.foot{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font:500 8.5pt var(--ui);color:var(--soft);border-top:1px solid var(--line);padding-top:2mm}
+h1,h2,h3{font-family:var(--kid);line-height:1.05;margin:0}
+h2{font-size:26pt;font-weight:800}
+h3{font-size:14pt;font-weight:800;margin:5mm 0 2mm}
+.eyebrow{font:800 9pt var(--ui);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1mm}
+p{margin:0 0 2.5mm}
+.name{display:flex;gap:6mm;font:700 11pt var(--kid);margin:3mm 0 4mm}
+.name span{flex:1;border-bottom:1.5px dashed var(--soft);padding-bottom:1mm}
+.box{border:2px solid var(--line);border-radius:5mm;padding:4mm 5mm}
+.tip{background:var(--sky);border-radius:4mm;padding:3mm 4.5mm;font-size:10.5pt}
+.tip b{color:var(--orange)}
+.warn{background:#fdf2e3;border-inline-start:5px solid #d97706}
+.warn b{color:#b45309}
+.xp{background:#f1edff;border-inline-start:5px solid var(--purple)}
+.xp b{color:#5b3fd6}
+.kid{font-family:var(--kid);font-size:13.5pt;font-weight:600;line-height:1.3}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm}
+table{border-collapse:collapse;width:100%}
+th,td{border:1.5px solid var(--line);padding:2.2mm 3mm;text-align:start;vertical-align:top}
+th{background:var(--sky);font:800 10pt var(--ui)}
+.write{height:11mm}
+.num{font:800 10pt var(--mono)}
+.mono{font-family:var(--mono);font-variant-ligatures:none}
+.chk{display:inline-block;width:5mm;height:5mm;border:2px solid var(--ink);border-radius:1.2mm;vertical-align:-1mm;margin-inline-end:2mm}
+.emoji{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+ul{margin:0 0 2mm;padding-inline-start:5mm} li{margin:.6mm 0}
+/* denser pages (guide) */
+.dense{font-size:10pt;line-height:1.38}
+.dense h3{margin:3.5mm 0 1.5mm}
+.dense th,.dense td{padding:1.4mm 2.4mm}
+.dense .tip{padding:2.4mm 3.5mm;font-size:9.5pt}
+.dense .num{white-space:nowrap}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 5mm;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;margin:0;padding-inline-start:7mm;position:relative}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:5mm;height:5mm;border-radius:50%;background:var(--purple);color:#fff;font:800 8pt/5mm var(--ui);text-align:center}
+
+/* the 5x5 LED screen, to colour in or printed lit */
+.g5{display:inline-grid;grid-template-columns:repeat(5,6.4mm);gap:1.4mm;background:var(--case);padding:2.6mm;border-radius:3mm;direction:ltr}
+.g5 i{width:6.4mm;height:6.4mm;border-radius:1mm;background:#fff;display:block}
+.g5.lit i{background:#4a2323}
+.g5.lit i.on{background:#ff3b30}
+.g5.md{grid-template-columns:repeat(5,5mm);gap:1.2mm;padding:2mm}
+.g5.md i{width:5mm;height:5mm}
+.g5.sm{grid-template-columns:repeat(5,4mm);gap:1mm;padding:1.8mm}
+.g5.sm i{width:4mm;height:4mm}
+/* app buttons, as they look in the Playground */
+.ab{display:inline-block;font:800 9.5pt var(--ui);color:#fff;background:var(--app);border-radius:2mm;padding:.8mm 2.6mm;white-space:nowrap}
+.ab.go{background:var(--green);color:#04210f}
+.chart{border-radius:3mm;background:var(--app);height:34mm;position:relative;overflow:hidden}
+.chart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 6.5mm,#1e293b 6.5mm 6.8mm)}
+/* maze for the gamepad */
+.maze{display:inline-grid;grid-template-columns:repeat(6,12mm);border:2.5px solid var(--ink);direction:ltr}
+.maze i{width:12mm;height:12mm;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16pt}
+.maze i.w{background:#c9cbd8}
+
+/* cover */
+.cover{background:linear-gradient(180deg,var(--sky),#fff 70%)}
+.cover h1{font-size:44pt;font-weight:800;line-height:.95;margin:2mm 0 3mm}
+.cover .box{font-size:10pt;padding:3mm 4.5mm}
+.badges{display:flex;gap:2mm;flex-wrap:wrap;margin:3mm 0 4mm}
+.badges span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:1mm 3mm;font:700 9pt var(--ui)}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{display:flex;gap:3mm;align-items:baseline;border-bottom:1px dotted var(--line);padding:.35mm 0}
+.toc li b{font-family:var(--kid);font-size:10.5pt}
+.toc li span{margin-inline-start:auto;color:var(--soft);font-size:9pt}
+.toc li.s{border:0;padding-top:1.2mm;font:800 8.5pt var(--ui);letter-spacing:.08em;text-transform:uppercase}
+
+/* certificate */
+.cert{border:3mm solid var(--orange);border-radius:8mm;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10mm;background:radial-gradient(circle at 50% 30%,#fff,var(--sky))}
+.cert h2{font-size:40pt;color:var(--orange)}
+.cert .line{width:70%;border-bottom:2px dashed var(--soft);height:14mm;margin:4mm auto}
+
+/* ---- Bit-Bot additions ---- */
+.cover{background:linear-gradient(180deg,#e3e6ff,#fff 70%)}
+.cover h1 span{color:var(--orange)}
+.shot{position:relative;border:1.2mm solid var(--ink);border-radius:3mm;overflow:hidden;background:#0f172a}
+.shot img{display:block;width:100%}
+.mk{position:absolute;border:.8mm solid #facc15;border-radius:1.6mm;box-shadow:0 0 0 .5mm var(--ink)}
+.nb{position:absolute;width:7mm;height:7mm;border-radius:50%;background:#facc15;border:.6mm solid var(--ink);font:800 10pt/5.6mm var(--ui);text-align:center;color:var(--ink)}
+.nbi{display:inline-block;width:6mm;height:6mm;border-radius:50%;background:#facc15;border:.5mm solid var(--ink);font:800 9pt/4.9mm var(--ui);text-align:center;margin-inline-end:2mm;vertical-align:middle}
+.cap{border-radius:2.5mm;display:block;width:100%;border:.6mm solid var(--ink)}
+.ledq{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+.ledq div{text-align:center}
+.ledq span.w{display:block;border-bottom:1.5px dashed var(--soft);height:8mm;margin-top:1mm}
+.g5.ss{grid-template-columns:repeat(5,3mm);gap:.7mm;padding:1.4mm;border-radius:1.5mm}
+.g5.ss i{width:3mm;height:3mm;border-radius:.5mm}
+.cert{background:radial-gradient(circle at 50% 30%,#fff,#e3e6ff)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div class="noprint"><a href="./">L’application</a><button onclick="print()">Imprimer</button></div>
+<section class="page cover">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag ">Atelier à imprimer</span></div></div>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6mm">
+ <div style="flex:1">
+  <div class="eyebrow" style="color:var(--orange)">Un atelier IA et micro:bit V2 · avec l’appli Bit-Bot</div>
+  <h1>Discute avec<br><span>ton robot !</span></h1>
+  <p class="kid">Bit-Bot est un robot avec une <b>intelligence artificielle</b>. On lui pose une question, à l’écrit ou à voix haute : l’appli l’envoie à une IA, l’IA écrit une réponse, le robot la lit… et le micro:bit s’allume. Les enfants découvrent comment une IA répond, et comment on lui donne une personnalité.</p>
+  <div class="badges"><span>8–12 ans</span><span>3 séances d’1 h</span><span>2–3 enfants par ordinateur</span><span>aucun montage</span></div>
+ </div>
+ <div style="display:flex;flex-direction:column;align-items:center;gap:4mm;padding-top:2mm"><svg style="height:44mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><div style="display:flex;gap:3mm;align-items:center"><span class="g5 lit md"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><img src="assets/robot-wow.svg" style="height:16mm" alt=""></div></div>
+</div>
+<div class="grid2">
+ <div class="box"><h3 style="margin-top:0">Les enfants vont apprendre</h3><ul><li>comment une question voyage jusqu’à une <b>IA</b> et revient en réponse ;</li><li>qu’on peut donner une <b>personnalité</b> à une IA, avec une consigne ;</li><li>qu’une IA peut <b>se tromper</b>, et qu’on vérifie ce qu’elle dit ;</li><li>qu’un ordinateur peut <b>écouter</b> et <b>lire</b> à voix haute ;</li><li>à relier l’appli au <b>micro:bit</b> en Bluetooth, et à jouer avec ses capteurs.</li></ul></div>
+ <div class="box"><h3 style="margin-top:0">Dans ce livret</h3><ul class="toc"><li><b>Guide de l’animateur</b><span>p. 2</span></li><li><b>Les séances et le corrigé</b><span>p. 3</span></li><li class="s">Séance 1 · le robot et son IA</li><li><b>1 · Découvre l’appli</b><span>p. 4</span></li><li><b>2 · Le cerveau du robot</b><span>p. 5</span></li><li><b>3 · Pose tes questions</b><span>p. 6</span></li><li><b>4 · De la question à la réponse</b><span>p. 7</span></li><li class="s">Séance 2 · le robot et le micro:bit</li><li><b>5 · Les commandes</b><span>p. 8</span></li><li><b>6 · Programme et Bluetooth</b><span>p. 9</span></li><li class="s">Séance 3 · on joue</li><li><b>7 · Les jeux</b><span>p. 10</span></li><li><b>Diplôme</b><span>p. 11</span></li></ul></div>
+</div>
+<div style="margin-top:auto;display:flex;gap:5mm;align-items:center" class="box">
+ <img src="share/qr-app.svg" style="height:22mm" alt="">
+ <div style="font-size:10pt;flex:1"><p><b>L’application :</b> <span class="ltr">abourdim.github.io/bit-bot</span></p><p style="margin:0"><b>La vidéo pour les enfants :</b> <span class="ltr">abourdim.github.io/bit-bot/videos/kids-fr.mp4</span></p></div>
+ <img src="share/qr-vid-fr.svg" style="height:22mm" alt="">
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 1</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag blue">Pour l’animateur</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">Préparer</div><h2>Guide de l’animateur</h2>
+<div class="dense">
+<h3>Le matériel, par groupe</h3>
+<table><tr><th>Quoi</th><th>Détail</th></tr><tr><td><b>Ordinateur</b></td><td>Chrome ou Edge, connecté à Internet (pour l’IA). Bluetooth activé. Haut-parleurs ou casque.</td></tr><tr><td><b>Micro</b></td><td>Celui de l’ordinateur suffit. Un casque-micro aide dans une salle bruyante.</td></tr><tr><td><b>1 micro:bit V2</b></td><td>Pour les séances 2 et 3 : il affiche les images et sert de manette.</td></tr><tr><td><b>1 câble USB + piles</b></td><td>Le câble pour envoyer le programme ; 2 piles AAA pour jouer sans fil.</td></tr><tr><td><b>Ce livret</b></td><td>Une fiche par enfant, et des crayons.</td></tr></table>
+<h3>Avant l’atelier (20 min)</h3>
+<ol class="steps"><li>Ouvrir <b class="ltr">abourdim.github.io/bit-bot</b> dans Chrome ou Edge (adresse <b>https</b>, sinon le micro ne marche pas).</li><li>Passer l’accueil (4 écrans) et choisir la langue avec les drapeaux, en haut.</li><li>Vérifier l’IA : menu ☰ → <b>Config</b> → Fournisseur IA. <b>Groq</b> est choisi, avec une clé déjà fournie. Le badge en haut indique <b>Groq</b>.</li><li>Poser une question (« Pourquoi le ciel est bleu ? ») : le robot doit répondre à voix haute.</li><li>Bouton <b>Micrologiciel</b> → copier le code → le coller dans <b>makecode.microbit.org</b> (onglet JavaScript), ajouter l’extension <b>bluetooth</b>, Paramètres du projet → « No Pairing Required ».</li><li>Télécharger le <b>.hex</b>, le glisser sur le lecteur MICROBIT, puis tester : Connecter → commande « content ».</li></ol>
+<div class="tip warn" style="margin-top:3mm"><b>À savoir sur l’IA :</b> chaque question est envoyée par Internet au service choisi (Groq, Gemini…), avec la personnalité du robot. Les enfants ne doivent écrire ni leur nom de famille, ni leur adresse, ni rien de personnel. L’IA peut se tromper : on vérifie ensemble. Sans Internet, le mode <b>Démo</b> donne des réponses toutes prêtes.</div>
+<h3>Dépannage rapide</h3>
+<table><tr><th>Problème</th><th>Solution</th></tr><tr><td>Le robot répond « Super ! » à tout</td><td>Mode Démo, ou l’IA est saturée. Vérifier Internet et le fournisseur IA, puis attendre une minute.</td></tr><tr><td>Le robot ne parle pas</td><td>Monter le son. Sur Windows : Paramètres → Heure et langue → Voix, ajouter une voix.</td></tr><tr><td>Le micro ne fait rien</td><td>Chrome ou Edge seulement, page en https. Autoriser le micro (icône à gauche de l’adresse).</td></tr><tr><td>Connecter ne trouve aucune carte</td><td>Chrome ou Edge (pas Safari, pas iPhone), Bluetooth activé, carte avec le programme de la fiche 6.</td></tr></table>
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 2</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag blue">Pour l’animateur</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">Préparer</div><h2>Les trois séances</h2>
+<div class="dense">
+<h3>Séance 1 · Le robot et son IA (1 h)</h3><table><tr><td class="num" style="width:16mm">0:00</td><td>Vidéo pour les enfants (2 min). Qui a déjà parlé à une IA ?</td></tr><tr><td class="num" style="width:16mm">0:10</td><td>Fiche 1 : on découvre l’appli. Fiche 2 : on choisit le cerveau et la personnalité.</td></tr><tr><td class="num" style="width:16mm">0:25</td><td>Fiche 3 : on pose des questions, on compare les personnalités.</td></tr><tr><td class="num" style="width:16mm">0:45</td><td>Fiche 4 : on dessine le chemin d’une question, on retrouve les commandes cachées.</td></tr></table><h3>Séance 2 · Le robot et le micro:bit (1 h)</h3><table><tr><td class="num" style="width:16mm">0:00</td><td>Fiche 5 : les commandes. Un mot, une image.</td></tr><tr><td class="num" style="width:16mm">0:20</td><td>Fiche 6 : le programme, puis la connexion Bluetooth.</td></tr><tr><td class="num" style="width:16mm">0:40</td><td>On repose des questions : les commandes de l’IA allument le vrai micro:bit.</td></tr></table><h3>Séance 3 · On joue (1 h)</h3><table><tr><td class="num" style="width:16mm">0:00</td><td>Fiche 7 : le quiz inventé par l’IA, en équipe. On compte les points.</td></tr><tr><td class="num" style="width:16mm">0:25</td><td>Le détective scientifique : on réchauffe le micro:bit dans les mains.</td></tr><tr><td class="num" style="width:16mm">0:40</td><td>Le spectacle : chaque équipe interviewe son robot. Diplômes.</td></tr></table>
+<h3>Corrigé des fiches 4 et 5</h3>
+<div style="display:flex;flex-wrap:wrap;gap:2mm 4mm;justify-content:center"><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>content</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span><div style="font-size:9pt;margin-top:.8mm"><b>triste</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>chat</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>chien</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>cool</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>surpris</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>somnolent</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>haha</b></div></div></div>
+<p style="font-size:9pt;color:var(--soft);margin-top:1.5mm">Les mots sont ceux de la liste des commandes de l’appli.</p>
+<p style="font-size:9.5pt;margin-top:1.5mm">Fiche 4 : 1 micro → 2 texte → 3 Internet → 4 IA → 5 réponse → 6 voix → 7 Bluetooth. Commandes cachées : [wow] [dance] [happy].</p>
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 3</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">Fiche 1</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">Séance 1 · Fiche 1</div><h2>Découvre l’appli</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<p class="kid">Voici l’appli Bit-Bot. Retrouve chaque partie sur ton écran, et coche-la.</p>
+<div style="display:flex;gap:5mm;align-items:flex-start">
+ <div class="shot" style="flex:none;width:84mm"><img src="assets/captures/app-fr.jpg" alt=""><div class="mk" style="left:36.19047619047619%;top:10.444444444444445%;width:27.61904761904762%;height:31.88888888888889%"></div><div class="nb" style="left:calc(36.19047619047619% - 3.5mm);top:calc(10.444444444444445% - 3.5mm)">1</div><div class="mk" style="left:41.07142857142857%;top:43.22222222222222%;width:17.857142857142858%;height:20.666666666666668%"></div><div class="nb" style="left:calc(41.07142857142857% - 3.5mm);top:calc(43.22222222222222% - 3.5mm)">2</div><div class="mk" style="left:15.476190476190476%;top:67.0%;width:69.04761904761905%;height:32.77777777777778%"></div><div class="nb" style="left:calc(15.476190476190476% - 3.5mm);top:calc(67.0% - 3.5mm)">3</div><div class="mk" style="left:27.380952380952383%;top:92.11111111111111%;width:59.04761904761905%;height:7.222222222222221%"></div><div class="nb" style="left:calc(27.380952380952383% - 3.5mm);top:calc(92.11111111111111% - 3.5mm)">4</div><div class="mk" style="left:13.571428571428571%;top:92.44444444444444%;width:14.047619047619047%;height:6.666666666666667%"></div><div class="nb" style="left:calc(13.571428571428571% - 3.5mm);top:calc(92.44444444444444% - 3.5mm)">5</div><div class="mk" style="left:68.21428571428572%;top:2.0%;width:19.28571428571429%;height:5.333333333333334%"></div><div class="nb" style="left:calc(68.21428571428572% - 3.5mm);top:calc(3.3333333333333335% - 3.5mm)">6</div></div>
+ <table style="flex:1"><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">1</span><b>Le visage</b><br><span style="font-size:9.5pt">Il cligne des yeux, et s’allume quand il parle.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">2</span><b>L’écran micro:bit</b><br><span style="font-size:9.5pt">Les 25 LED de la carte, en copie.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">3</span><b>La conversation</b><br><span style="font-size:9.5pt">Tes messages, et les réponses du robot.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">4</span><b>Écrire, parler</b><br><span style="font-size:9.5pt">Écris ici, ou appuie sur le micro.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">5</span><b>Commandes et jeux</b><br><span style="font-size:9.5pt">La liste des mots magiques, et 3 jeux.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">6</span><b>Connecter</b><br><span style="font-size:9.5pt">Pour relier l’appli au micro:bit.</span></td></tr></table>
+</div>
+<h3>Questions</h3>
+<table><tr><td style="width:62%">Comment s’appelle le robot au début ?</td><td class="write" style="height:9mm"></td></tr><tr><td style="width:62%">Quelle IA est écrite sur le badge, en haut ?</td><td class="write" style="height:9mm"></td></tr><tr><td style="width:62%">Quel bouton ouvre les jeux ?</td><td class="write" style="height:9mm"></td></tr></table>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 4</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">Fiche 2</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">Séance 1 · Fiche 2</div><h2>Le cerveau du robot</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<div style="display:flex;gap:6mm;align-items:flex-start">
+ <div style="flex:none;width:52mm"><img class="cap" src="assets/captures/settings-fr.jpg" alt="" style=""></div>
+ <div style="flex:1"><ol class="steps" style="grid-template-columns:1fr;gap:2mm;"><li>Ouvre le menu ☰, puis l’onglet <b>Config</b>.</li><li>Dans <b>Fournisseur IA</b>, regarde qui est choisi : c’est le cerveau du robot.</li><li><b>Groq</b> a déjà sa clé : tout est prêt.</li><li><b>Démo</b> : des réponses toutes prêtes, sans Internet.</li></ol>
+  <table style="margin-top:3mm"><tr><td style="width:55%">Quel cerveau est choisi sur ton écran ?</td><td class="write" style="height:9mm"></td></tr></table></div>
+</div>
+<div style="display:flex;gap:6mm;align-items:center;margin-top:3mm">
+ <div style="flex:1"><ol class="steps" style="grid-template-columns:1fr;gap:2mm;"><li>Menu ☰ → onglet <b>Fun</b>.</li><li>Écris le <b>nom</b> de ton robot.</li><li>Choisis sa <b>personnalité</b> parmi les 12.</li></ol></div>
+ <div class="box" style="flex:1;display:flex;align-items:flex-end;gap:4mm;height:20mm"><b style="flex:1">Le nom de mon robot :</b><svg style="height:14mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg></div>
+</div>
+<table style="margin-top:3mm"><tr><th>Personnalité</th><th>Sa voix et ses réponses sont…</th><th>Ma préférée</th></tr><tr><td><b>Rigolo</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr><tr><td><b>Pirate</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr><tr><td><b>Astronaute</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr><tr><td><b>Ninja</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr></table>
+<div class="tip" style="margin-top:3mm"><b>Le savais-tu ?</b> La personnalité est une <b>consigne</b> envoyée à l’IA avec chaque question, par exemple : <span class="ltr" style="font-family:var(--mono);font-size:9pt">You are a pirate robot! Say "Arrr!"</span> L’IA change alors sa façon de répondre, et l’appli change la voix.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 5</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">Fiche 3</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">Séance 1 · Fiche 3</div><h2>Pose tes questions</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<ol class="steps" style="grid-template-columns:1fr;gap:2mm;grid-template-columns:1fr 1fr"><li>Écris une question, puis clique sur la flèche verte (ou Entrée).</li><li>Le robot réfléchit… et répond à voix haute.</li><li>Appuie sur le <b>micro</b>, autorise l’accès, et pose ta question à voix haute.</li><li>Le robot écrit ce que tu as dit… et te répond !</li></ol>
+<p style="margin-top:3mm">À essayer : « Pourquoi le ciel est bleu ? », « Combien de pattes a une araignée ? », « Raconte-moi une blague », « Quel est le plus grand animal ? »</p>
+<table><tr><th>Ma question</th><th>La réponse du robot</th><th>Vrai ?</th></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr></table>
+<h3>Même question, autre personnalité</h3><p>Pose la même question avec 2 personnalités. Qu’est-ce qui change ?</p>
+<table><tr><th>Personnalité</th><th>Sa réponse</th></tr><tr><td class="write" style="height:12mm;width:30%"></td><td></td></tr><tr><td class="write" style="height:12mm;width:30%"></td><td></td></tr></table>
+<div class="tip warn" style="margin-top:3mm"><b>Attention :</b> une IA peut <b>se tromper</b>, ou inventer. Si une réponse te semble bizarre, vérifie dans un livre ou demande à un adulte.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 6</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">Fiche 4</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">Séance 1 · Fiche 4</div><h2>De la question à la réponse</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<p class="kid">Que se passe-t-il quand tu poses une question ? Écris le bon mot dans chaque case.</p>
+<p style="font-size:10pt">Mots à placer : <b>IA</b> · <b>micro</b> · <b>Bluetooth</b> · <b>texte</b> · <b>réponse</b> · <b>voix</b> · <b>Internet</b></p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;align-items:stretch"><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">1</span><span style="font-size:9.5pt">Tu parles dans le…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">2</span><span style="font-size:9.5pt">Ta voix devient du…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">3</span><span style="font-size:9.5pt">L’appli l’envoie par…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">4</span><span style="font-size:9.5pt">à l’…, qui réfléchit</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">5</span><span style="font-size:9.5pt">L’IA écrit une…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">6</span><span style="font-size:9.5pt">Le robot la lit à…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">7</span><span style="font-size:9.5pt">Les commandes partent en… au micro:bit</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box center" style="display:flex;align-items:center;justify-content:center;gap:3mm"><svg style="height:16mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div></div>
+<h3>Les commandes cachées</h3><p>L’IA ajoute des commandes entre crochets. Le robot ne les lit pas : il les envoie au micro:bit. Entoure-les !</p>
+<div class="box" style="font-size:13pt;line-height:1.6;padding:4mm 5mm"><b>Arrr ! Le ciel est bleu, moussaillon, car le soleil éparpille le bleu partout ! [wow] Allez, on fête ça ! [dance] [happy]</b></div>
+<table style="margin-top:3mm"><tr><td style="width:40%">Ce que le robot dit à voix haute :</td><td class="write" style="height:16mm"></td></tr></table>
+<div class="tip" style="margin-top:3mm"><b>Le savais-tu ?</b> L’appli demande à l’IA des réponses <b>courtes</b> (1 ou 2 phrases) avec des commandes entre crochets. C’est écrit dans la consigne envoyée avec chaque question.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 7</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s2">Fiche 5</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">Séance 2 · Fiche 5</div><h2>Les commandes</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<div style="display:flex;gap:6mm;align-items:flex-start">
+ <div style="flex:none;width:44mm"><img class="cap" src="assets/captures/cmds-fr.jpg" alt="" style="max-height:118mm;object-fit:cover;object-position:top"></div>
+ <div style="flex:1">
+  <p class="kid" style="margin-top:0">Ouvre la liste des commandes (bouton à gauche du message). Clique sur un mot : le robot le dit, et l’écran micro:bit dessine une image. Ce sont les mêmes mots que l’<b>IA</b> cache entre crochets dans ses réponses !</p>
+  <h3>Quel mot a fait cette image ?</h3><p>Essaie les commandes, et écris le bon mot sous chaque image.</p>
+  <div class="ledq"><div><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div></div>
+ </div>
+</div>
+<div style="display:flex;gap:6mm;align-items:center;margin-top:4mm">
+ <div style="flex:1"><h3 style="margin-top:0">Invente une commande</h3><p>Colorie les LED, et donne-lui un nom.</p><div class="name" style="margin:0"><span>Son nom :</span></div></div>
+ <span class="g5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+</div>
+<div class="tip warn" style="margin-top:3mm"><b>Attention :</b> certaines commandes sont des <b>animations</b> (danse, tourne, saute…) : regarde bien, l’image bouge !</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 8</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s2">Fiche 6</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">Séance 2 · Fiche 6</div><h2>Programme et Bluetooth</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<div class="tip warn" style="margin-bottom:2mm">Le micro:bit doit avoir le programme de Bit-Bot pour recevoir les commandes. On le prend dans l’appli : bouton <b>Micrologiciel</b>.</div>
+<h3>1. Le programme (une seule fois)</h3>
+<table><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">1</td><td>Dans l’appli, clique sur <b>Micrologiciel</b> puis sur <b>Copier le code</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">2</td><td>Ouvre <b>makecode.microbit.org</b> → Nouveau projet.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">3</td><td>En haut, passe de Blocs à <b>JavaScript</b>, et colle le code.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">4</td><td>Roue dentée → Extensions → <b>bluetooth</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">5</td><td>Roue dentée → Paramètres du projet → <b>No Pairing Required</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">6</td><td>Télécharge le <b>.hex</b> et glisse-le sur MICROBIT.</td></tr></table>
+<h3>2. La connexion</h3>
+<div style="display:flex;gap:5mm;align-items:center">
+ <table style="flex:1"><tr><td style="width:8mm"><span class="chk"></span></td><td>Le micro:bit est allumé, avec le programme.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>Dans l’appli, clique sur <b>Connecter</b>, en haut.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>Choisis « BBC micro:bit » dans la liste, puis Associer.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>Le badge passe à <b>Connecté</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>Ouvre les commandes et clique sur « content » : le micro:bit sourit !</td></tr></table>
+ <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:3mm"><svg style="height:22mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><span class="g5 lit md"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div>
+</div>
+<h3>Questions</h3>
+<table><tr><td style="width:62%">Que montre le micro:bit quand tu cliques sur « chat » ?</td><td class="write" style="height:9mm"></td></tr><tr><td style="width:62%">Que se passe-t-il si tu éteins le micro:bit ?</td><td class="write" style="height:9mm"></td></tr></table>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 9</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s3">Fiche 7</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--purple)">Séance 3 · Fiche 7</div><h2>Les jeux</h2><div class="name"><span>Prénom :</span><span>Équipe :</span></div>
+<div style="display:flex;gap:6mm;align-items:flex-start">
+ <div style="flex:none;width:40mm"><img class="cap" src="assets/captures/games-fr.jpg" alt="" style="max-height:84mm;object-fit:cover;object-position:top"></div>
+ <div style="flex:1"><p class="kid" style="margin-top:0">Ouvre les jeux (bouton orange). Le micro:bit doit être connecté : c’est ta manette !</p>
+  <table class="dense"><tr><td style="width:36mm"><b>Quiz Bascule</b></td><td>L’<b>IA invente</b> une question. Penche le micro:bit à <b>gauche</b> pour A, à <b>droite</b> pour B.</td></tr><tr><td style="width:36mm"><b>Explorateur d’Aventure</b></td><td>L’IA invente une histoire. Secoue pour regarder autour, penche pour choisir.</td></tr><tr><td style="width:36mm"><b>Détective Scientifique</b></td><td>Le micro:bit mesure la <b>température</b> ou la <b>lumière</b>, et l’IA explique. Réchauffe-le dans tes mains… et mesure encore !</td></tr></table>
+  <div style="display:flex;gap:4mm;align-items:center;justify-content:center;margin-top:3mm" class="ltr"><b>A</b><span class="g5 lit ss"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="g5 lit ss"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><b>B</b></div></div>
+</div>
+<h3>Mes points au quiz</h3>
+<table><tr><th style="width:8mm"></th><th>Question</th><th>Ma réponse (A ou B)</th><th>Juste ?</th></tr><tr><td class="num">1</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr><tr><td class="num">2</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr><tr><td class="num">3</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr><tr><td class="num">4</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr></table>
+<h3>Mes mesures</h3>
+<table><tr><th>Mesure</th><th>Au début</th><th>Après</th></tr><tr><td><b>Température (°C)</b></td><td class="write" style="height:8mm"></td><td></td></tr><tr><td><b>Lumière (0 à 255)</b></td><td class="write" style="height:8mm"></td><td></td></tr></table>
+<div class="tip" style="margin-top:3mm"><b>Le savais-tu ?</b> Les questions du quiz ne sont écrites nulle part : l’<b>IA</b> les invente à chaque partie. Le micro:bit sent qu’on le penche grâce à son <b>accéléromètre</b>.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 10</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"></div></div>
+
+<div class="cert">
+ <img src="assets/logo-wdiy.svg" style="height:30mm" alt="">
+ <div class="eyebrow" style="color:var(--soft);margin-top:5mm">Diplôme</div>
+ <h2>Ami des robots</h2>
+ <div class="kid">Discute avec ton robot · atelier IA et micro:bit</div>
+ <div class="line"></div>
+ <p class="kid" style="max-width:130mm">a donné un cerveau et une personnalité à un robot, lui a posé des questions, a suivi le chemin de ses réponses, et l’a relié à un micro:bit en Bluetooth.</p>
+ <div style="display:flex;gap:8mm;align-items:center;margin:5mm 0"><svg style="height:30mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><span class="g5 lit md"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div>
+ <div style="display:flex;gap:20mm;margin-top:6mm;font-size:10pt"><div><div class="line" style="width:50mm;height:8mm"></div>Date</div><div><div class="line" style="width:50mm;height:8mm"></div>Signature</div></div>
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>Discute avec ton robot · 11</span></div>
+</section>
+</body>
+</html>

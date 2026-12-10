@@ -1,0 +1,61 @@
+{
+ "lang": "fr",
+ "voice": "fr-FR-RemyMultilingualNeural",
+ "rate": "+2%",
+ "pitch": "+30Hz",
+ "say": {
+  "micro:bit": "micro bit",
+  "MakeCode": "Make Code",
+  ".hex": "point hex",
+  "Bit-Bot": "Bit Bot",
+  "IA": "i a",
+  "Groq": "Grok",
+  "Gemini": "Jémini"
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "text": "Bonjour ! Voici {robot}Bit-Bot, un robot avec une {ia}intelligence artificielle. Pose-lui une {question}question : il {reflechit}réfléchit, il te {repond}répond, et il s'allume sur le {mb}micro:bit !"
+  },
+  {
+   "id": "tour",
+   "text": "Voici l'appli. En haut, le {visage}visage du robot. Dessous, l'{ecran}écran du micro:bit. Puis la {conv}conversation. En bas, tu {ecris}écris ou tu parles. Ici, les {cmds}commandes et les jeux. Et là, le bouton pour {connect}connecter le micro:bit."
+  },
+  {
+   "id": "reglages",
+   "text": "Ouvre le {menu}menu, puis l'onglet {config}Config. Ici, tu choisis le {cerveau}cerveau du robot : {groq}Groq, {gemini}Gemini, ou d'autres I A. Groq a déjà sa {cle}clé : tout est prêt ! Le mode {demo}Démo, lui, marche sans Internet, avec des réponses toutes prêtes."
+  },
+  {
+   "id": "perso",
+   "text": "Donne un {nom}nom à ton robot, et choisis sa {perso}personnalité : {pirate}pirate, {astro}astronaute, {ninja}ninja ou {dino}dinosaure. L'IA {ia}reçoit sa personnalité : elle change sa voix, et ses réponses !"
+  },
+  {
+   "id": "parcours",
+   "text": "Que se passe-t-il quand tu poses une question ? {micro}Tu parles au micro, et ta voix devient du {texte}texte. L'appli {envoie}envoie ta question par Internet à l'{ia}IA, avec la personnalité du robot. L'IA {ecrit}écrit une réponse courte, avec des {cmds}commandes cachées entre crochets. Le robot {lit}lit la réponse à voix haute, et les commandes {mb}partent au micro:bit !"
+  },
+  {
+   "id": "discuter",
+   "text": "Essaie ! Demande : {q}pourquoi le ciel est bleu ? Le robot {pense}réfléchit… et il {repond}te répond ! Une autre question ? Appuie sur le {micro}micro, et {parle}parle-lui !"
+  },
+  {
+   "id": "commandes",
+   "text": "Tu peux aussi cliquer sur une {cmds}commande : {content}content, {chat}chat, {surpris}surpris, ou {cool}cool. Le micro:bit {dessine}dessine l'image !"
+  },
+  {
+   "id": "jeux",
+   "text": "Maintenant, on {joue}joue ! Dans le {quiz}quiz, c'est l'IA qui {invente}invente les questions. Penche le micro:bit à {gauche}gauche pour A, ou à {droite}droite pour B. {bravo}Bravo !"
+  },
+  {
+   "id": "programme",
+   "text": "Pour le micro:bit, ouvre {makecode}MakeCode. {colle}Colle le code de Bit-Bot, ajoute le {bt}Bluetooth, puis {glisse}glisse le fichier .hex sur le micro:bit. {pret}Prêt !"
+  },
+  {
+   "id": "connecter",
+   "text": "Dans l'appli, clique sur {connect}Connecter, et {choisis}choisis ton micro:bit. Un {sourire}sourire s'affiche : ton robot et ton micro:bit sont {amis}connectés !"
+  },
+  {
+   "id": "outro",
+   "text": "L'{appli}appli est gratuite, et le {livret}livret de l'atelier aussi. À toi de {fin}poser tes questions à Bit-Bot !"
+  }
+ ]
+}

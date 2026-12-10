@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bit-Bot · vidéo enfants</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Inter:wght@500;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* 1920x1080 stage. Every animation is computed from the time t by render(t) below,
+   so render.mjs can capture any frame exactly. Open in a browser to preview (space = play/pause, ←/→ = seek). */
+:root{
+  --ink:#1e1b4b; --soft:#4338ca; --line:#b4b9f5; --accent:#6366f1; --accent2:#10b981;
+  --lamp:#ffe14d;
+  --app:#0f172a; --app2:#1e293b; --appline:#334155; --apptext:#e2e8f0; --appmuted:#94a3b8;
+  --kid:"Baloo Bhaijaan 2","Comic Sans MS",system-ui,sans-serif;
+  --ui:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#222}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:linear-gradient(160deg,#eef0ff 0%,#dfe2ff 55%,#cfd3ff 100%);color:var(--ink);font-family:var(--kid)}
+#stage::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(560px 520px at 92% 110%,#ffffff70 0,transparent 70%),
+  radial-gradient(640px 440px at -5% -10%,#ffffffa0 0,transparent 70%)}
+#chrome{position:absolute;top:44px;right:64px;display:flex;align-items:center;gap:22px;z-index:20}
+.pill{font:800 22px var(--ui);letter-spacing:.06em;color:#fff;background:var(--ink);padding:9px 20px;border-radius:99px}
+.brand{display:flex;align-items:center;gap:12px;font:700 26px var(--ui);color:var(--ink)}
+.brand img{height:58px}
+#dots{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:20}
+#dots i{width:14px;height:14px;border-radius:50%;background:#fffc}
+#dots i.on{background:var(--ink);width:40px;border-radius:7px}
+#dots i.done{background:var(--accent)}
+
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden}
+.head{position:absolute;top:44px;left:80px;max-width:1150px}
+.eyebrow{font:800 24px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.title{font-weight:800;font-size:84px;line-height:1.02;margin-top:6px}
+.pop{opacity:0}
+.big{font-weight:800}
+.card{background:#fff;border-radius:34px;box-shadow:0 10px 0 var(--line),0 18px 40px rgba(30,27,75,.08)}
+.lab{font-weight:700;font-size:40px;line-height:1.1}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+.abs{position:absolute}
+.center{display:flex;align-items:center;justify-content:center}
+.hot{box-shadow:0 10px 0 var(--line),0 0 0 6px #fff,0 0 0 12px var(--accent)!important}
+.app{position:absolute;background:var(--app);border:3px solid var(--appline);border-radius:30px;color:var(--apptext);font-family:var(--ui);box-shadow:0 18px 40px rgba(30,27,75,.25)}
+.abtn{display:inline-flex;align-items:center;gap:12px;font:800 30px var(--ui);color:#fff;border-radius:18px;padding:16px 28px;border:3px solid var(--appline);background:var(--app2)}
+.abtn.go{background:var(--accent);border-color:var(--accent)}
+.abtn.on{box-shadow:0 0 0 6px #fff,0 0 0 12px var(--accent2)}
+.chip{display:inline-flex;align-items:center;gap:12px;font:800 28px var(--ui);letter-spacing:.02em;border-radius:99px;padding:10px 22px;border:3px solid}
+.shot{position:absolute;border-radius:22px;border:6px solid var(--ink);box-shadow:0 18px 40px rgba(30,27,75,.25);overflow:hidden;background:#0f172a}
+.shot img{display:block;width:100%}
+.mark{position:absolute;border:7px solid var(--lamp);border-radius:18px;box-shadow:0 0 0 4px var(--ink),0 0 30px #ffe14d}
+.num{position:absolute;width:62px;height:62px;border-radius:50%;background:var(--lamp);color:var(--ink);border:5px solid var(--ink);font:800 32px/52px var(--ui);text-align:center}
+.lrow{display:flex;align-items:center;gap:22px;font-weight:800;font-size:44px;margin-bottom:22px}
+.lrow .n{width:62px;height:62px;border-radius:50%;background:#fff;border:5px solid var(--ink);font:800 32px/52px var(--ui);text-align:center;flex:none}
+.lrow.on .n{background:var(--lamp)}
+/* chat, like the app */
+.msg{display:inline-block;max-width:80%;border-radius:22px;padding:16px 26px;font:700 36px var(--ui);margin:10px 0}
+.msg.u{background:var(--accent);color:#fff;align-self:flex-end}
+.msg.r{background:var(--app2);color:#f1f5f9;align-self:flex-start}
+.inrow{display:flex;gap:16px;align-items:center}
+.inp{flex:1;height:76px;border-radius:38px;background:#0b1222;border:3px solid var(--appline);font:600 32px var(--ui);color:#f1f5f9;display:flex;align-items:center;padding:0 28px}
+.rb{width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.caret{display:inline-block;width:4px;height:38px;background:var(--accent);margin-inline-start:4px}
+/* micro:bit board */
+.mb{direction:ltr;position:absolute;background:#1f2440;border-radius:30px;display:flex;align-items:center;justify-content:center;gap:28px;padding:26px}
+.mb .g{display:grid;grid-template-columns:repeat(5,var(--c,30px));gap:var(--cg,14px)}
+.mb .btn{width:var(--bs,60px);height:var(--bs,60px);border-radius:50%;background:#0c0f20;border:6px solid #6b7394;color:#fff;font:800 calc(var(--bs,60px)*.42) var(--ui);display:flex;align-items:center;justify-content:center}
+.pcard{width:300px;height:300px;flex-direction:column;gap:14px}
+.ans{display:flex;align-items:center;gap:20px;font-weight:800;font-size:48px;border-radius:24px;padding:18px 30px;background:#fff;border:4px solid var(--line)}
+.ans b{font:800 40px var(--ui);color:#fff;background:var(--ink);border-radius:14px;padding:4px 18px}
+.mk2{position:absolute;border:6px solid var(--lamp);border-radius:16px;box-shadow:0 0 0 4px var(--ink),0 0 26px #ffe14d;opacity:0}
+.node{position:absolute;background:#fff;border-radius:30px;box-shadow:0 10px 0 var(--line),0 18px 40px rgba(30,27,75,.08);padding:22px 26px}
+.node .lab{font-size:34px}
+.cmd{display:inline-block;font:700 30px var(--mono);direction:ltr;color:#4338ca;background:#eef0ff;border:3px solid #a5b4fc;border-radius:12px;padding:2px 12px;margin:0 4px}
+.cmd.on{background:var(--lamp);border-color:var(--ink);color:var(--ink)}
+.pk{position:absolute;font:700 26px var(--mono);direction:ltr;padding:8px 16px;border-radius:14px;background:#fff;border:4px solid var(--accent);color:var(--ink);white-space:nowrap}
+.ans.ok{border-color:var(--accent2);box-shadow:0 0 0 6px #10b98155}
+
+html[lang=ar] .head,html[lang=ar] .lab,html[lang=ar] .big,html[lang=ar] .card,html[lang=ar] .pill,html[lang=ar] .lrow,html[lang=ar] .app,html[lang=ar] .ans{direction:rtl}
+html[lang=ar] .eyebrow,html[lang=ar] .pill{font-family:var(--kid);letter-spacing:0}
+html[lang=ar] .eyebrow{font-size:30px}
+html[lang=ar] .msg,html[lang=ar] .inp{font-family:var(--kid)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="chrome"><span class="pill">POUR LES ENFANTS</span><span class="brand"><img src="../assets/logo-wdiy.svg" alt="">workshop-diy</span></div>
+  <div id="dots"></div>
+
+  <!-- 1 intro -->
+  <section class="scene" id="s-intro">
+    <img id="i-logo" class="abs pop" src="../assets/logo-wdiy.svg" style="left:150px;top:170px;height:200px" alt="">
+    <div id="i-title" class="abs pop" style="left:150px;top:410px;width:980px">
+      <div class="eyebrow" style="font-size:34px">Un atelier IA et micro:bit V2</div>
+      <div class="big" style="font-size:140px;line-height:1">Discute avec</div>
+      <div class="big" style="font-size:140px;line-height:1;color:var(--accent)">ton robot !</div>
+    </div>
+    <div id="i-chips" class="abs" style="left:150px;top:860px;display:flex;gap:18px">
+      <span id="i-c1" class="chip pop" style="border-color:var(--ink);background:#fff">Il écoute</span>
+      <span id="i-c2" class="chip pop" style="border-color:var(--accent);color:var(--accent);background:#fff">L'IA réfléchit</span>
+      <span id="i-c3" class="chip pop" style="border-color:var(--ink);background:#fff">Il répond</span>
+      <span id="i-c4" class="chip pop" style="border-color:var(--accent);color:var(--accent);background:#fff">micro:bit</span>
+    </div>
+    <div id="i-robot" class="abs pop" style="left:1220px;top:190px"></div>
+    <div id="i-mb" class="mb pop" style="left:1590px;top:730px;--c:22px;--cg:8px;padding:18px"><div class="g" id="i-g"></div></div>
+  </section>
+
+  <!-- 2 tour: the real app -->
+  <section class="scene" id="s-tour">
+    <div class="head"><div class="eyebrow">Bit-Bot</div><div class="title">Voici l'appli</div></div>
+    <div id="t-shot" class="shot pop"><img id="t-img" alt=""><div id="t-marks"></div></div>
+    <div id="t-list" class="abs" style="width:620px">
+      <div class="lrow pop" id="t-l1"><span class="n">1</span><span>Le visage</span></div>
+      <div class="lrow pop" id="t-l2"><span class="n">2</span><span>L'écran micro:bit</span></div>
+      <div class="lrow pop" id="t-l3"><span class="n">3</span><span>La conversation</span></div>
+      <div class="lrow pop" id="t-l4"><span class="n">4</span><span>Écrire, parler</span></div>
+      <div class="lrow pop" id="t-l5"><span class="n">5</span><span>Commandes et jeux</span></div>
+      <div class="lrow pop" id="t-l6"><span class="n">6</span><span>Connecter</span></div>
+    </div>
+  </section>
+
+  <!-- 3 reglages: the AI provider -->
+  <section class="scene" id="s-reglages">
+    <div class="head"><div class="eyebrow">Réglages</div><div class="title">Le cerveau du robot</div></div>
+    <div id="g2-shot" class="shot pop" style="top:190px;width:470px"><img id="g2-img" alt=""><div id="g2-marks"></div></div>
+    <div id="g2-menu" class="abs pop card center" style="top:230px;width:560px;height:130px;gap:26px"><svg width="70" height="56" viewBox="0 0 70 56"><rect y="2" width="70" height="10" rx="5" fill="#1e1b4b"/><rect y="23" width="70" height="10" rx="5" fill="#1e1b4b"/><rect y="44" width="70" height="10" rx="5" fill="#1e1b4b"/></svg><span class="lab">Menu</span><span style="font:800 40px var(--ui)" class="arr">→</span><span id="g2-cfg" class="chip" style="border-color:var(--accent);color:var(--accent);font-size:34px">Config</span></div>
+    <div id="g2-c0" class="abs pop node" style="top:400px;width:900px"><div class="lab">Groq</div><div style="font:600 28px var(--ui);color:var(--soft);margin-top:6px">IA Llama 3.1 · par Internet</div></div>
+    <div id="g2-c1" class="abs pop node" style="top:560px;width:900px"><div class="lab">Gemini</div><div style="font:600 28px var(--ui);color:var(--soft);margin-top:6px">IA de Google · par Internet</div></div>
+    <div id="g2-c2" class="abs pop node" style="top:720px;width:900px"><div class="lab">Démo</div><div style="font:600 28px var(--ui);color:var(--soft);margin-top:6px">Réponses toutes prêtes · sans Internet</div></div>
+    <div id="g2-key" class="abs pop chip" style="top:880px;border-color:var(--accent2);color:#047857;background:#fff;font-size:32px"><span style="width:20px;height:20px;border-radius:50%;background:var(--accent2)"></span>Clé Groq déjà prête</div>
+  </section>
+
+  <!-- 3 perso -->
+  <section class="scene" id="s-perso">
+    <div class="head"><div class="eyebrow">Personnalise</div><div class="title">Ton robot à toi</div></div>
+    <div id="r-shot" class="shot pop" style="top:200px;width:400px"><img id="r-img" alt=""></div>
+    <div id="r-name" class="abs pop app" style="top:250px;width:640px;padding:26px 34px">
+      <div style="font:800 24px var(--ui);letter-spacing:.06em;color:var(--appmuted)">NOM</div>
+      <div class="inp" style="margin-top:12px;font-size:40px"><span id="r-nt"></span><span id="r-caret" class="caret"></span></div>
+    </div>
+    <div id="r-grid" class="abs" style="top:430px;width:640px;display:grid;grid-template-columns:1fr 1fr;gap:26px"></div>
+    <div id="r-ia" class="abs pop chip" style="top:930px;border-color:var(--accent);color:var(--accent);background:#fff;font-size:28px"><span>Envoyé à l'IA :</span> <span class="mono" style="font-size:24px" id="r-prompt"></span></div>
+  </section>
+
+  <!-- 4 discuter -->
+  <section class="scene" id="s-discuter">
+    <div class="head"><div class="eyebrow">Discuter</div><div class="title">Pose une question</div></div>
+    <div id="d-app" class="app" style="top:240px;width:1000px;height:720px;padding:30px;display:flex;flex-direction:column">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font:800 24px var(--ui);letter-spacing:.06em;color:var(--appmuted)">CONVERSATION</span><span class="chip" style="border-color:#f59e0b;color:#fbbf24;font-size:22px;padding:4px 16px;direction:ltr">GROQ</span></div>
+      <div id="d-chat" style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 0"></div>
+      <div class="inrow" style="direction:ltr">
+        <div class="inp" id="d-inp"><span id="d-txt"></span><span id="d-caret" class="caret"></span></div>
+        <div id="d-mic" class="rb" style="background:var(--accent)"><svg width="34" height="44" viewBox="0 0 34 44"><rect x="10" y="2" width="14" height="24" rx="7" fill="#fff"/><path d="M4 20 Q4 34 17 34 Q30 34 30 20" fill="none" stroke="#fff" stroke-width="4"/><rect x="15" y="34" width="4" height="8" fill="#fff"/></svg></div>
+        <div id="d-send" class="rb" style="background:var(--accent2)"><svg width="36" height="36" viewBox="0 0 36 36"><path d="M6 4 L32 18 L6 32 L10 18 Z" fill="#fff"/></svg></div>
+      </div>
+    </div>
+    <svg id="d-rings" class="abs" style="left:0;top:0" width="1920" height="1080"></svg>
+    <div id="d-robot" class="abs" style="top:330px"></div>
+  </section>
+
+  <!-- 5 parcours: from the question to the answer -->
+  <section class="scene" id="s-parcours">
+    <div class="head"><div class="eyebrow">Intelligence artificielle</div><div class="title">De la question à la réponse</div></div>
+    <svg id="p-svg" class="abs" style="left:0;top:0" width="1920" height="1080"></svg>
+    <div id="p-n1" class="node pop center" style="top:240px;width:290px;height:290px;flex-direction:column;gap:14px">
+      <svg width="110" height="150" viewBox="0 0 110 150"><rect x="33" y="6" width="44" height="80" rx="22" fill="#1e1b4b"/><path d="M14 64 Q14 112 55 112 Q96 112 96 64" fill="none" stroke="#1e1b4b" stroke-width="10" stroke-linecap="round"/><rect x="50" y="112" width="10" height="24" fill="#1e1b4b"/><rect x="28" y="134" width="54" height="10" rx="5" fill="#1e1b4b"/></svg>
+      <span class="lab">Ta voix</span></div>
+    <div id="p-n2" class="node pop" style="top:240px;width:640px;height:290px">
+      <div style="font:800 24px var(--ui);letter-spacing:.06em;color:var(--soft)">DU TEXTE</div>
+      <div class="inp" style="margin-top:12px;background:#0f172a;font-size:34px"><span id="p-q"></span></div>
+      <div id="p-pers" class="chip pop" style="margin-top:22px;border-color:var(--accent);color:var(--accent);font-size:28px">+ personnalité : <span id="p-pn"></span></div></div>
+    <div id="p-n3" class="node pop center" style="top:200px;width:440px;height:370px;flex-direction:column;gap:12px;background:#1e1b4b">
+      <svg width="190" height="190" viewBox="0 0 190 190"><g stroke="#a5b4fc" stroke-width="8" stroke-linecap="round"><path d="M55 10v24M95 10v24M135 10v24M55 156v24M95 156v24M135 156v24M10 55h24M10 95h24M10 135h24M156 55h24M156 95h24M156 135h24"/></g><rect x="34" y="34" width="122" height="122" rx="20" fill="#6366f1"/><text x="95" y="112" text-anchor="middle" font-family="Inter" font-weight="800" font-size="56" fill="#fff">IA</text></svg>
+      <span class="mono" style="font-size:28px;color:#c7d2fe">Groq · Llama 3.1</span>
+      <div id="p-dots" style="display:flex;gap:12px;height:20px"><i style="width:18px;height:18px;border-radius:50%;background:#fff;display:block"></i><i style="width:18px;height:18px;border-radius:50%;background:#fff;display:block"></i><i style="width:18px;height:18px;border-radius:50%;background:#fff;display:block"></i></div></div>
+    <div id="p-n4" class="node pop" style="top:650px;width:960px;min-height:240px">
+      <div style="font:800 24px var(--ui);letter-spacing:.06em;color:var(--soft)">LA RÉPONSE DE L'IA</div>
+      <div style="font:700 36px var(--ui);margin-top:12px;line-height:1.35"><span id="p-a"></span> <span id="p-c1" class="cmd">[wow]</span><span id="p-c2" class="cmd">[happy]</span></div></div>
+    <div id="p-n5" class="abs pop" style="top:640px"></div>
+    <div id="p-n6" class="mb pop" style="top:700px;--c:30px;--cg:10px;padding:24px"><div class="g" id="p-g"></div></div>
+    <div id="p-pk"></div>
+  </section>
+
+  <!-- 5 commandes -->
+  <section class="scene" id="s-commandes">
+    <div class="head"><div class="eyebrow">Commandes</div><div class="title">Un mot, une image</div></div>
+    <div id="c-shot" class="shot pop" style="top:210px;width:300px"><img id="c-img" alt=""></div>
+    <div id="c-row" class="abs" style="top:300px;width:1400px;display:flex;justify-content:space-between"></div>
+  </section>
+
+  <!-- 6 jeux -->
+  <section class="scene" id="s-jeux">
+    <div class="head"><div class="eyebrow">Jeux</div><div class="title">Le quiz qui penche</div></div>
+    <div id="j-shot" class="shot pop" style="top:220px;width:330px"><img id="j-img" alt=""></div>
+    <div id="j-q" class="abs pop card" style="top:250px;width:1300px;padding:34px 44px">
+      <span id="j-ia" class="chip pop" style="border-color:var(--accent);color:var(--accent);font-size:26px;padding:6px 18px;margin-bottom:14px">Question inventée par l'IA</span><div class="big" style="font-size:58px" id="j-qt">Quel bruit fait un chat ?</div>
+      <div style="display:flex;gap:30px;margin-top:26px;direction:ltr">
+        <div id="j-a" class="ans"><b>A</b><span id="j-at">Ouaf</span></div>
+        <div id="j-b" class="ans"><b>B</b><span id="j-bt">Miaou</span></div>
+      </div>
+    </div>
+    <div id="j-mbw" class="abs" style="top:600px;width:520px;height:330px"><div id="j-mb" class="mb" style="left:40px;top:20px;--c:36px;--cg:12px;--bs:66px;padding:34px 30px"><div class="btn">A</div><div class="g" id="j-g"></div><div class="btn">B</div></div></div>
+    <svg id="j-arrows" class="abs" style="top:690px" width="700" height="160"></svg>
+  </section>
+
+  <!-- 7 programme -->
+  <section class="scene" id="s-programme">
+    <div class="head"><div class="eyebrow">Le programme</div><div class="title">On prépare le micro:bit</div></div>
+    <div id="g-1" class="abs pop card center" style="left:120px;top:330px;width:460px;height:380px;flex-direction:column;gap:20px"><img src="../assets/robot-head.svg" style="height:170px" alt=""><span class="lab">MakeCode</span><span class="mono" style="font-size:26px;color:var(--soft)">makecode.microbit.org</span></div>
+    <div id="g-2" class="abs pop card center" style="left:730px;top:330px;width:460px;height:380px;flex-direction:column;gap:20px"><img src="../assets/robot-calm.svg" style="height:170px" alt=""><span class="lab">le code de Bit-Bot</span><span id="g-bt" class="chip pop" style="border-color:var(--accent);color:var(--accent);font-size:26px;padding:6px 18px">+ Bluetooth</span></div>
+    <div id="g-3" class="abs pop card center" style="left:1340px;top:330px;width:460px;height:380px;flex-direction:column;gap:20px"><img src="../assets/robot-wow.svg" style="height:170px" alt=""><span class="lab" style="direction:ltr">.hex → micro:bit</span></div>
+    <svg class="abs" style="left:0;top:0" width="1920" height="1080"><path id="g-a1" pathLength="1" d="M600 520 H710" stroke="#6366f1" stroke-width="14" stroke-linecap="round"/><path id="g-a2" pathLength="1" d="M1210 520 H1320" stroke="#6366f1" stroke-width="14" stroke-linecap="round"/></svg>
+    <div id="g-ok" class="abs pop card center" style="left:660px;top:780px;width:600px;height:180px;gap:30px"><div id="g-g" style="display:grid;grid-template-columns:repeat(5,22px);gap:10px"></div><span class="lab" style="font-size:56px;color:var(--accent)">Prêt !</span></div>
+  </section>
+
+  <!-- 8 connecter -->
+  <section class="scene" id="s-connecter">
+    <div class="head"><div class="eyebrow">Bluetooth</div><div class="title">L'appli trouve le micro:bit</div></div>
+    <div class="abs card center" style="left:90px;top:300px;width:520px;height:600px;flex-direction:column;gap:30px">
+      <svg width="300" height="200" viewBox="0 0 220 160"><rect x="30" y="10" width="160" height="110" rx="12" fill="#1e1b4b"/><rect x="42" y="22" width="136" height="86" rx="6" fill="#0f172a"/><path d="M10 128 H210 L196 148 H24 Z" fill="#94a3b8" stroke="#1e1b4b" stroke-width="5" stroke-linejoin="round"/></svg>
+      <div id="k-conn" class="abtn go" style="font-size:30px;padding:14px 26px">Connecter</div>
+      <div id="k-pick" class="app pop" style="position:relative;padding:14px 24px;font:700 28px var(--ui);direction:ltr">BBC micro:bit [zotuv]</div>
+    </div>
+    <div id="k-mb" class="mb" style="left:1290px;top:340px;--c:44px;--cg:16px;--bs:84px;padding:40px 36px"><div class="btn">A</div><div class="g" id="k-g"></div><div class="btn">B</div></div>
+    <svg class="abs" style="left:0;top:0" width="1920" height="1080"><g id="k-waves"></g></svg>
+    <div id="k-ok" class="abs pop chip" style="left:700px;top:880px;border-color:var(--accent2);color:#047857;background:#fff;font-size:36px"><span style="width:20px;height:20px;border-radius:50%;background:var(--accent2)"></span>Connecté</div>
+  </section>
+
+  <!-- 9 outro -->
+  <section class="scene" id="s-outro">
+    <img id="u-logo" class="abs pop" src="../assets/logo-wdiy.svg" style="left:660px;top:130px;height:300px" alt="">
+    <div id="u-l1" class="abs pop card center" style="left:300px;top:500px;width:1000px;height:120px;gap:20px;font-size:52px;font-weight:800"><img src="../assets/robot-head.svg" style="height:70px" alt=""><span class="mono" style="font-size:44px">abourdim.github.io/bit-bot</span></div>
+    <div id="u-l2" class="abs pop card center" style="left:400px;top:660px;width:800px;height:110px;gap:20px;font-size:44px;font-weight:800"><img src="../assets/robot-calm.svg" style="height:70px" alt="">Le livret gratuit</div>
+    <div id="u-fin" class="abs pop center big" style="left:0;width:1600px;top:820px;font-size:84px;color:var(--accent)">Discute avec ton robot !</div>
+    <div id="u-robot" class="abs" style="left:150px;top:120px;transform:scale(.62);transform-origin:0 0"></div>
+    <div id="u-qr" class="abs pop card center" style="left:1470px;top:300px;width:400px;flex-direction:column;padding:28px 20px 20px"><img src="../share/qr-app.svg" style="width:340px;height:340px" alt=""><span class="lab" style="font-size:40px;color:var(--accent);margin-top:8px">Scanne-moi !</span></div>
+  </section>
+</div>
+
+<script src="app-rects.js"></script>
+<script>
+const LANG=new URLSearchParams(location.search).get('lang')||'fr';
+document.documentElement.lang=LANG;
+document.write('<script src="timeline-'+LANG+'.js"><\/script><script src="scenes-i18n.js"><\/script>');
+</script>
+<script>
+// ---------------------------------------------------------------- helpers
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,p)=>a+(b-a)*p;
+const easeOut=p=>1-Math.pow(1-p,3);
+const backOut=p=>{const c=1.70158,c3=c+1;return 1+c3*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
+const prog=(t,a,d=.5)=>clamp((t-a)/d);
+const DICT=(window.I18N||{})[LANG]||null; window.__untranslated=[];
+const tr=s=>{ if(!DICT) return s; if(s in DICT) return DICT[s]; window.__untranslated.push(s); return s; };
+const RTL=LANG==='ar';
+
+const TL=window.TIMELINE, SC=TL.scenes;
+window.__missing=[];
+let CUR=null;
+function W(key,fallback=1){ if(CUR.cues && key in CUR.cues) return CUR.cues[key]; window.__missing.push(CUR.id+':'+key); return fallback; }
+function pop(el,t,a,kind='pop'){
+  if(typeof el==='string') el=$(el);
+  const p=prog(t,a,.55);
+  el.style.opacity=clamp(p*2.2);
+  if(kind==='pop') el.style.transform=`scale(${p<=0?.6:lerp(.6,1,backOut(p))})`;
+  else if(kind==='rise') el.style.transform=`translateY(${lerp(60,0,easeOut(p))}px)`;
+  return p;
+}
+const draw=(id,t,a,d=.9)=>{ const p=easeOut(prog(t,a,d)); const el=$(id); el.setAttribute('stroke-dasharray','1 1'); el.setAttribute('stroke-dashoffset',String(1-p)); el.style.opacity=p>0?1:0; return p; };
+function talk(t,from=0){ if(t<from) return 0; const w=CUR.words.find(w=>t>=w.t&&t<w.t+w.d); return w?.35+.65*Math.abs(Math.sin((t-w.t)*17)):0; }
+const X=(x,w)=>RTL?1920-x-w:x;   // mirror a box for Arabic
+
+// ---- the Bit-Bot head, drawn like the app's: dark square, round indigo eyes, green mouth
+function robot(id,scale=1){
+  $(id).innerHTML=`<svg width="${300*scale}" height="${330*scale}" viewBox="0 0 300 330">
+   <line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+   <rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+   <g id="${id}-eyes"><circle id="${id}-e1" cx="98" cy="150" r="34" fill="#6366f1"/><circle id="${id}-e2" cx="202" cy="150" r="34" fill="#6366f1"/>
+   <circle id="${id}-h1" cx="88" cy="138" r="10" fill="#a5b4fc"/><circle id="${id}-h2" cx="192" cy="138" r="10" fill="#a5b4fc"/></g>
+   <rect id="${id}-m" x="100" y="232" width="100" height="22" rx="11" fill="#10b981"/></svg>`;
+}
+function face(id,open=0,look=0,blink=false,emo=''){
+  const m=$(id+'-m'); const h=open>0?16+46*open:22, w=open>0?80:emo==='happy'?120:100;
+  m.setAttribute('x',150-w/2); m.setAttribute('width',w); m.setAttribute('height',h); m.setAttribute('y',emo==='happy'&&!open?228:243-h/2); m.setAttribute('rx',Math.min(h/2,20));
+  ['e1','e2'].forEach((k,i)=>{ const e=$(id+'-'+k); e.setAttribute('cx',(i?202:98)+look*10); e.setAttribute('ry',blink?4:34); });
+  ['e1','e2'].forEach(k=>{ const e=$(id+'-'+k); e.setAttribute('r',blink?6:34); });
+  ['h1','h2'].forEach((k,i)=>{ const e=$(id+'-'+k); e.setAttribute('cx',(i?192:88)+look*10); e.style.opacity=blink?0:1; });
+}
+const blinkAt=t=>(t%3.7)<.12;
+
+// micro:bit 5x5, images copied from microbit_makecode_v3.js
+function grid5(id,size){ $(id).innerHTML=Array.from({length:25},()=>`<i style="width:${size}px;height:${size}px;border-radius:5px;background:#5a1d1d;display:block"></i>`).join(''); }
+function set5(id,rows){ [...$(id).children].forEach((c,i)=>{ const on=rows&&rows[Math.floor(i/5)][i%5]==='#'; c.style.background=on?'#ff3b30':'#5a1d1d'; c.style.boxShadow=on?'0 0 12px #ff3b30':'none'; }); }
+const I5={OFF:['.....','.....','.....','.....','.....'],
+  HAPPY:['.....','.#.#.','.....','#...#','.###.'],CAT:['#...#','.#.#.','.....','#.#.#','..#..'],
+  SURPRISED:['.#.#.','.....','..#..','.#.#.','..#..'],COOL:['#####','#.#.#','.....','#...#','.###.'],
+  LEFT:['..#..','.#...','#####','.#...','..#..'],RIGHT:['..#..','...#.','#####','...#.','..#..'],
+  QUESTION:['.###.','...#.','..#..','.....','..#..'],CHECK:['.....','....#','...#.','#.#..','.#...']};
+
+// ---- per language content
+const T={
+  fr:{hello:'Pourquoi le ciel est bleu ?',reply:'Le soleil éclaire l’air, et le bleu s’éparpille partout !',said:'Combien de pattes a une araignée ?',pn:'Rigolo',cmds:['content','chat','surpris','cool'],q:['Quel bruit fait un chat ?','Ouaf','Miaou'],perso:['Pirate','Astronaute','Ninja','Dino'],name:'Robo'},
+  en:{hello:'Why is the sky blue?',reply:'Sunlight bounces around in the air, and blue scatters the most!',said:'How many legs does a spider have?',pn:'Playful',cmds:['happy','cat','surprised','cool'],q:['What sound does a cat make?','Woof','Meow'],perso:['Pirate','Space','Ninja','Dino'],name:'Robo'},
+  ar:{hello:'لماذا السماء زرقاء؟',reply:'ضوء الشمس يتبعثر في الهواء، والأزرق يتبعثر أكثر من غيره!',said:'كم رجلاً للعنكبوت؟',pn:'المرح',cmds:['سعيد','قطة','متفاجئ','رائع'],q:['ماذا يقول القط؟','هاو','مياو'],perso:['القرصان','الفضائي','النينجا','الديناصور'],name:'Robo'}}[LANG];
+
+// ---- build
+grid5('i-g',22); grid5('p-g',30); robot('p-n5',.85); grid5('g-g',22); grid5('k-g',44); grid5('j-g',36);
+robot('i-robot',1.6); robot('d-robot',1.35); robot('u-robot',1.4);
+$('dots').innerHTML=SC.map(()=>'<i></i>').join('');
+
+// tour: the real capture (css x 300..1140 of a 1440x900 page), with its parts marked
+const RECTS=window.APP_RECTS[LANG], CROP={x:300,w:840,h:900};
+const SHOT={w:770}; SHOT.k=SHOT.w/CROP.w;
+Object.assign($('t-shot').style,{left:X(150,SHOT.w)+'px',top:'170px',width:SHOT.w+'px'});
+$('t-img').src=`../assets/captures/app-${LANG}.jpg`;
+Object.assign($('t-list').style,{left:(RTL?150:1050)+'px',top:'290px'});
+const MARKS=[RECTS.face,RECTS.led,RECTS.chat,RECTS.input,RECTS.cmds,RECTS.connect];
+$('t-marks').innerHTML=MARKS.map((r,i)=>{ const k=SHOT.k, x=(r[0]-CROP.x)*k-8, y=r[1]*k-8, w=r[2]*k+16, h=Math.min(r[3]*k+16,CROP.h*k-y-4);
+  return `<div id="t-m${i}" class="mark" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;opacity:0"></div><div id="t-n${i}" class="num" style="left:${RTL?x+w-40:x-22}px;top:${Math.max(4,y-26)}px;opacity:0">${i+1}</div>`; }).join('');
+
+// reglages: the real settings panel (540x857 px capture), with parts marked
+$('g2-img').src=`../assets/captures/settings-${LANG}.jpg`; $('g2-shot').style.left=X(150,470)+'px';
+['g2-menu','g2-c0','g2-c1','g2-c2'].forEach(id=>$(id).style.left=X(720,id==='g2-menu'?560:900)+'px');
+$('g2-key').style.left=(RTL?1920-720-$('g2-key').offsetWidth:720)+'px';
+const GR=RTL?{cfg:[182,103,178,110],groq:[197,490,150,124],gemini:[33,490,150,124],demo:[360,490,150,124],key:[33,772,476,70]}
+            :{cfg:[182,103,178,110],groq:[197,490,150,124],gemini:[360,490,150,124],demo:[33,490,150,124],key:[33,772,476,70]};
+$('g2-marks').innerHTML=['cfg','groq','gemini','demo','key'].map(k=>{ const [x,y,w,h]=GR[k]; return `<div id="g2-m-${k}" class="mk2" style="left:${x/540*100}%;top:${y/857*100}%;width:${w/540*100}%;height:${h/857*100}%"></div>`; }).join('');
+if(RTL) document.querySelectorAll('.arr').forEach(e=>e.textContent='←');
+
+// parcours: a U-shaped path, mirrored for Arabic
+const mx=x=>RTL?1920-x:x;
+[['p-n1',80,290],['p-n2',430,640],['p-n3',1400,440],['p-n4',880,960],['p-n5',520,255],['p-n6',110,250]].forEach(([id,x,w])=>$(id).style.left=X(x,w)+'px');
+$('p-pn').textContent=T.pn;
+const PATHS={a1:[[370,385],[430,385]],a2:[[1070,385],[1400,385]],a3:[[1620,570],[1620,650]],a4:[[880,770],[775,770]],a5:[[520,830],[360,830]]};
+$('p-svg').innerHTML=Object.entries(PATHS).map(([k,[[x1,y1],[x2,y2]]])=>`<path id="p-${k}" pathLength="1" d="M${mx(x1)} ${y1} L${mx(x2)} ${y2}" stroke="#6366f1" stroke-width="12" stroke-linecap="round" fill="none"/>`).join('')
+  +`<text id="p-l2" x="${mx(1235)}" y="350" text-anchor="middle" font-family="Inter" font-weight="800" font-size="30" fill="#4338ca">Internet</text><text id="p-l5" x="${mx(440)}" y="880" text-anchor="middle" font-family="Inter" font-weight="800" font-size="28" fill="#4338ca">Bluetooth</text>`;
+
+// perso
+$('r-img').src=`../assets/captures/perso-${LANG}.jpg`; $("r-shot").style.left=X(180,400)+'px';
+$('r-name').style.left=X(1000,640)+'px'; $('r-grid').style.left=X(1000,640)+'px';
+const PHEAD=['robot-head','robot-wow','robot-calm','robot-loud'];
+$('r-ia').style.left=X(1000,640)+'px'; $('r-prompt').textContent={fr:'You are a pirate robot! Say "Arrr!"…',en:'You are a pirate robot! Say "Arrr!"…',ar:'You are a pirate robot! Say "Arrr!"…'}[LANG];
+$('r-grid').innerHTML=T.perso.map((p,i)=>`<div id="r-p${i}" class="card pop center" style="height:210px;gap:24px"><img src="../assets/${PHEAD[i]}.svg" style="height:130px" alt=""><span class="lab">${p}</span></div>`).join('');
+
+// discuter
+$('d-app').style.left=X(90,1000)+'px'; $('d-robot').style.left=(RTL?140:1340)+'px';
+
+// commandes
+$('c-img').src=`../assets/captures/cmds-${LANG}.jpg`; $('c-shot').style.left=X(110,300)+'px'; $('c-row').style.left=X(450,1400)+'px';
+const CI=[I5.HAPPY,I5.CAT,I5.SURPRISED,I5.COOL];
+$('c-row').innerHTML=T.cmds.map((w,i)=>`<div id="c-${i}" class="card pop center" style="width:320px;height:620px;flex-direction:column;gap:40px"><span class="chip" style="border-color:var(--accent);color:var(--accent);font-size:40px;padding:10px 28px">${w}</span><span style="font:800 50px var(--ui)">↓</span><div class="mb" style="position:relative;--c:34px;--cg:12px;padding:30px"><div class="g" id="c-g${i}"></div></div></div>`).join('');
+[0,1,2,3].forEach(i=>grid5('c-g'+i,34));
+
+// jeux
+$('j-img').src=`../assets/captures/games-${LANG}.jpg`; $('j-shot').style.left=X(110,330)+'px';
+$('j-q').style.left=X(520,1300)+'px'; $('j-mbw').style.left=(RTL?700:900)+'px'; $('j-arrows').style.left=(RTL?620:820)+'px';
+$('j-qt').textContent=T.q[0]; $('j-at').textContent=T.q[1]; $('j-bt').textContent=T.q[2];
+
+// translate every text node of the stage (French text -> LANG)
+if(DICT){
+  const keep=/^(micro:bit|workshop-diy|MakeCode|Bit-Bot|Pirate|Ninja|Dino|\+ Bluetooth|abourdim\.github\.io\/bit-bot|makecode\.microbit\.org|\.hex → micro:bit|BBC micro:bit \[zotuv\]|Groq|Gemini|GROQ|Groq · Llama 3.1|A|B|\d|↓)$/;
+  const skip=new Set(['r-grid','c-row','j-qt','j-a','j-b','p-q','p-a','p-pn','r-prompt','p-c1','p-c2']);
+  const it=document.createTreeWalker($('stage'),NodeFilter.SHOW_TEXT,{acceptNode:n=>{ for(let e=n.parentElement;e;e=e.parentElement) if(skip.has(e.id)) return NodeFilter.FILTER_REJECT; return NodeFilter.FILTER_ACCEPT; }}); let n;
+  while((n=it.nextNode())){ const raw=n.nodeValue, k=raw.trim(); if(!k || keep.test(k) || /^[\d\s°.·→←↓✓✗×=+-]+$/.test(k)) continue;
+    n.nodeValue=raw.replace(k,tr(k)); }
+}
+
+// ---------------------------------------------------------------- scenes
+const S={};
+S.intro=(t)=>{
+  pop('i-logo',t,.15); pop('i-title',t,.6,'rise');
+  const tr0=W('robot',2), tp=W('question',3), te=W('reflechit',4), tr1=W('repond',5), tb=W('mb',6);
+  pop('i-robot',t,tr0-.3); pop('i-c1',t,tp,'rise'); pop('i-c2',t,te,'rise'); pop('i-c3',t,tr1,'rise'); pop('i-c4',t,tb,'rise'); pop('i-mb',t,tb);
+  face('i-robot',talk(t),Math.sin(t*.8)*.6,blinkAt(t),t>tb?'happy':'');
+  set5('i-g',t>tb?I5.HAPPY:I5.OFF);
+};
+S.tour=(t)=>{
+  pop('t-shot',t,.2,'rise');
+  const K=['visage','ecran','conv','ecris','cmds','connect'], TT=K.map((k,i)=>W(k,2+i*2));
+  K.forEach((k,i)=>{ pop('t-l'+(i+1),t,TT[i]-.2,'rise'); const on=t>=TT[i]&&(i===5||t<TT[i+1]);
+    $('t-l'+(i+1)).classList.toggle('on',on); $('t-m'+i).style.opacity=on?1:0; $('t-n'+i).style.opacity=t>=TT[i]?1:0; });
+};
+S.reglages=(t)=>{
+  pop('g2-shot',t,.2,'rise');
+  const tm=W('menu',1), tc=W('config',2), tb=W('cerveau',3), tg=W('groq',4), tge=W('gemini',5), tk=W('cle',7), td=W('demo',9);
+  pop('g2-menu',t,tm-.3); $('g2-cfg').style.background=t>tc?'var(--lamp)':'#fff';
+  pop('g2-c0',t,tg-.3); pop('g2-c1',t,tge-.3); pop('g2-c2',t,td-.3); pop('g2-key',t,tk-.3);
+  $('g2-c0').classList.toggle('hot',t>=tg&&t<tge||t>=tk&&t<td); $('g2-c1').classList.toggle('hot',t>=tge&&t<tk); $('g2-c2').classList.toggle('hot',t>=td);
+  const on={cfg:t>=tc&&t<tg,groq:t>=tg&&t<tge,gemini:t>=tge&&t<tk,key:t>=tk&&t<td,demo:t>=td};
+  for(const k in on) $('g2-m-'+k).style.opacity=on[k]?1:0;
+};
+S.parcours=(t)=>{
+  const tm=W('micro',1), tx=W('texte',3), te=W('envoie',4), ti=W('ia',6), tw=W('ecrit',8), tc=W('cmds',10), tl=W('lit',12), tb=W('mb',14);
+  pop('p-n1',t,tm-.3); pop('p-n2',t,tx-.3); pop('p-pers',t,te+1.2); pop('p-n3',t,ti-.4); pop('p-n4',t,tw-.3); pop('p-n5',t,tl-.4); pop('p-n6',t,tb-.4);
+  draw('p-a1',t,tx-.4,.4); draw('p-a2',t,te-.2,.5); draw('p-a3',t,tw-.4,.4); draw('p-a4',t,tl-.4,.4); draw('p-a5',t,tb-.3,.4);
+  $('p-l2').style.opacity=t>te?1:0; $('p-l5').style.opacity=t>tb?1:0;
+  const q=T.hello; $('p-q').textContent=q.slice(0,Math.floor(clamp((t-tx)/1.2)*q.length));
+  const a=T.reply; $('p-a').textContent=a.slice(0,Math.floor(clamp((t-tw)/1.6)*a.length));
+  $('p-c1').style.opacity=$('p-c2').style.opacity=t>tw+1.4?1:0; ['p-c1','p-c2'].forEach(id=>$(id).classList.toggle('on',t>tc&&t<tl));
+  [...$('p-dots').children].forEach((d,i)=>d.style.opacity=t>ti&&t<tw?(Math.floor(t*4-i)%3===0?1:.3):0);
+  const hot={'p-n1':t>=tm&&t<tx,'p-n2':t>=tx&&t<ti,'p-n3':t>=ti&&t<tw,'p-n4':t>=tw&&t<tl,'p-n6':t>=tb};
+  for(const id in hot) $(id).classList.toggle('hot',hot[id]);
+  // the packets: the question goes out, the commands go to the micro:bit
+  const pk=[]; if(t>te&&t<ti){ const p=easeOut(clamp((t-te)/1.4)); pk.push(`<div class="pk" style="left:${mx(lerp(1080,1260,p))-(RTL?150:0)}px;top:400px;${RTL?'font-family:var(--kid);direction:rtl':''}">${q.length>16?q.slice(0,14)+'…':q}</div>`); }
+  if(t>tb&&t<tb+1.5){ const p=easeOut(clamp((t-tb)/1.2)); pk.push(`<div class="pk" style="left:${mx(lerp(470,330,p))-(RTL?90:0)}px;top:850px;border-color:var(--accent2)">[wow]</div>`); }
+  $('p-pk').innerHTML=pk.join('');
+  face('p-n5',t>tl&&t<tb?talk(t):0,0,blinkAt(t),t>tb?'happy':'');
+  set5('p-g',t>tb+1.2?(t>tb+2.4?I5.HAPPY:I5.SURPRISED):I5.OFF);
+};
+S.perso=(t)=>{
+  pop('r-shot',t,.2,'rise');
+  const tn=W('nom',1), tp=W('perso',3), K=['pirate','astro','ninja','dino'], TT=K.map((k,i)=>W(k,4+i));
+  pop('r-name',t,tn-.3,'rise');
+  const nm=T.name, n=Math.floor(clamp((t-tn)/1)*nm.length); $('r-nt').textContent=nm.slice(0,n); $('r-caret').style.opacity=t<tp?(Math.floor(t*2)%2):0;
+  TT.forEach((a,i)=>{ pop('r-p'+i,t,a-.25); $('r-p'+i).classList.toggle('hot',t>=a&&(i===3||t<TT[i+1])); });
+  pop('r-ia',t,W('ia',8)-.2,'rise');
+};
+S.discuter=(t)=>{
+  const tb=W('q',1.5), tk=W('pense',3.5), tr2=W('repond',5), tm=W('micro',7), tpa=W('parle',8), te=Math.min(tb+1.6,tk-.2);
+  const typed=T.hello, n=Math.floor(clamp((t-tb+.2)/1.2)*typed.length);
+  $('d-txt').textContent=t<te?typed.slice(0,Math.max(0,n)):''; $('d-caret').style.opacity=t<te?(Math.floor(t*2)%2):0;
+  $('d-send').style.boxShadow=t>te-.2&&t<te+.4?'0 0 0 6px #fff,0 0 0 12px #10b981':'none';
+  const msgs=[]; if(t>te) msgs.push(`<span class="msg u">${typed}</span>`); if(t>te+.3&&t<tr2-.2) msgs.push(`<span class="msg r" style="letter-spacing:.2em">${'•••'.slice(0,1+Math.floor(t*3)%3)}</span>`); if(t>tr2-.2) msgs.push(`<span class="msg r">${T.reply}</span>`);
+  if(t>tpa+1.4) msgs.push(`<span class="msg u">${T.said}</span>`);
+  $('d-chat').innerHTML=msgs.join('');
+  const listening=t>tm-.1&&t<tpa+1.4;
+  $('d-mic').style.background=listening?'#e11d48':'var(--accent)'; $('d-mic').style.boxShadow=listening?'0 0 0 6px #fff,0 0 0 12px #e11d48':'none';
+  let h=''; if(listening){ const r=$('d-mic').getBoundingClientRect(), st=$('stage').getBoundingClientRect(), k=st.width/1920, cx=(r.left-st.left+r.width/2)/k, cy=(r.top-st.top+r.height/2)/k;
+    for(let j=0;j<3;j++){ const ph=((t*1.4)+j/3)%1; h+=`<circle cx="${cx}" cy="${cy}" r="${40+ph*90}" fill="none" stroke="#e11d48" stroke-width="8" opacity="${(1-ph)*.8}"/>`; } }
+  $('d-rings').innerHTML=h;
+  face('d-robot',t>tr2-.2&&t<tm?talk(t):0,RTL?.6:-.6,blinkAt(t),t>tr2&&t<tm?'happy':'');
+};
+S.commandes=(t)=>{
+  pop('c-shot',t,W('cmds',1)-.3,'rise');
+  const K=['content','chat','surpris','cool'], TT=K.map((k,i)=>W(k,3+i)), td=W('dessine',7);
+  TT.forEach((a,i)=>{ pop('c-'+i,t,a-.25); $('c-'+i).classList.toggle('hot',t>=a&&(i===3?t<td:t<TT[i+1])); set5('c-g'+i,t>a+.3?CI[i]:I5.OFF); });
+  if(t>td) TT.forEach((a,i)=>$('c-'+i).classList.toggle('hot',Math.floor((t-td)/.5)%4===i));
+};
+S.jeux=(t)=>{
+  pop('j-shot',t,W('joue',1)-.3,'rise');
+  const tq=W('quiz',2), tg=W('gauche',4), td=W('droite',6), tb=W('bravo',8);
+  pop('j-q',t,tq,'rise'); pop('j-ia',t,W('invente',3)-.2);
+  // the board tilts: left, back, then right (the answer)
+  let a=0; if(t>tg&&t<td-.4) a=-18*easeOut(clamp((t-tg)/.4)); else if(t>=td-.4&&t<td) a=-18*(1-clamp((t-td+.4)/.4)); else if(t>=td) a=18*easeOut(clamp((t-td)/.4));
+  $('j-mb').style.transform=`rotate(${a}deg)`; $('j-mb').style.transformOrigin='50% 100%';
+  set5('j-g',t<tq?I5.OFF:t<tg?I5.QUESTION:t<td?I5.LEFT:t<tb?I5.RIGHT:I5.CHECK);
+  $('j-a').classList.toggle('ok',false); $('j-a').style.opacity=t>tg&&t<td?1:t>tb?.4:1;
+  $('j-a').style.borderColor=t>tg&&t<td?'#6366f1':''; $('j-b').style.borderColor=t>td&&t<tb?'#6366f1':'';
+  $('j-b').classList.toggle('ok',t>tb);
+  const arr=(x,dir,on)=>`<path d="M${x} 80 h${dir*150}" stroke="#6366f1" stroke-width="16" stroke-linecap="round" opacity="${on}"/><path d="M${x+dir*150} 80 l${-dir*44} -40 M${x+dir*150} 80 l${-dir*44} 40" stroke="#6366f1" stroke-width="16" stroke-linecap="round" fill="none" opacity="${on}"/>`;
+  $('j-arrows').innerHTML=arr(170,-1,t>tg&&t<td-.2?1:0)+arr(530,1,t>td&&t<tb?1:0);
+};
+S.programme=(t)=>{
+  const tm=W('makecode',1), tc=W('colle',3), tbt=W('bt',4), tg=W('glisse',6), tr2=W('pret',8);
+  pop('g-1',t,tm); draw('g-a1',t,tc-.4,.4); pop('g-2',t,tc); pop('g-bt',t,tbt); draw('g-a2',t,tg-.4,.4); pop('g-3',t,tg);
+  pop('g-ok',t,tr2-.4,'rise'); set5('g-g',t>tr2?I5.HAPPY:I5.OFF);
+};
+S.connecter=(t)=>{
+  const tc=W('connect',1.5), tch=W('choisis',3), ts=W('sourire',5), ta=W('amis',7);
+  $('k-conn').classList.toggle('on',t>tc&&t<tc+1.2);
+  pop('k-pick',t,tch-.3); $('k-pick').style.boxShadow=t>tch+.4?'0 0 0 5px #fff,0 0 0 10px #6366f1':'none';
+  pop('k-ok',t,ta-.2);
+  let h=''; if(t>tch){ const vis=clamp((t-tch)/.4);
+    for(let k=0;k<4;k++){ const ph=((t-tch)*.6+k/4)%1, x=660+ph*560, r=40+ph*30;
+      h+=`<path d="M${x} ${560-r} A ${r} ${r} 0 0 1 ${x} ${560+r}" fill="none" stroke="#6366f1" stroke-width="12" stroke-linecap="round" opacity="${vis*.5*(ph<.15?ph/.15:ph>.85?(1-ph)/.15:1)}"/>`; } }
+  $('k-waves').innerHTML=h;
+  set5('k-g',t>ts?I5.HAPPY:I5.OFF);
+};
+S.outro=(t)=>{
+  const ta=W('appli',2), tl=W('livret',4), tf=W('fin',6);
+  pop('u-logo',t,.2); pop('u-l1',t,ta,'rise'); pop('u-l2',t,tl,'rise'); pop('u-fin',t,tf); pop('u-qr',t,ta-.3);
+  face('u-robot',talk(t),0,blinkAt(t),t>tf+1?'happy':'');
+};
+
+// ---------------------------------------------------------------- render(t)
+const FADE=.35;
+function render(T){
+  let idx=SC.findIndex(s=>T>=s.start && T<s.start+s.dur); if(idx<0) idx=T<0?0:SC.length-1;
+  const sc=SC[idx]; CUR=sc; const t=T-sc.start;
+  document.querySelectorAll('.scene').forEach(el=>{ el.style.visibility='hidden'; el.style.opacity=0; });
+  const el=$('s-'+sc.id); el.style.visibility='visible';
+  let o=1; if(idx>0) o=Math.min(o,clamp(t/FADE)); if(idx<SC.length-1) o=Math.min(o,clamp((sc.dur-t)/FADE));
+  el.style.opacity=o;
+  S[sc.id](t,sc.dur);
+  [...$('dots').children].forEach((d,i)=>{ d.className=i===idx?'on':i<idx?'done':''; });
+}
+window.render=render;
+window.TOTAL=TL.total;
+
+if(!window.CAPTURE){
+  document.body.style.cssText='margin:0;background:#222;display:flex;justify-content:center;align-items:flex-start';
+  const st=$('stage'); const fit=()=>{ const k=Math.min(innerWidth/1920,innerHeight/1080); st.style.transform=`scale(${k})`; st.style.transformOrigin='0 0'; document.body.style.height=(1080*k)+'px'; st.parentElement.style.width=(1920*k)+'px'; };
+  fit(); addEventListener('resize',fit);
+  let T=+(new URLSearchParams(location.search).get('t')||0), playing=!new URLSearchParams(location.search).has('t'), last=performance.now();
+  addEventListener('keydown',e=>{ if(e.key===' ')playing=!playing; if(e.key==='ArrowRight')T+=5; if(e.key==='ArrowLeft')T=Math.max(0,T-5); });
+  const loop=now=>{ if(playing) T+=(now-last)/1000; last=now; if(T>TL.total) T=0; render(T); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

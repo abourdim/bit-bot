@@ -1,0 +1,121 @@
+WEBVTT
+
+00:00:01.699 --> 00:00:02.624
+Bonjour !
+
+00:00:03.169 --> 00:00:06.863
+Voici Bit-Bot, un robot avec une intelligence artificielle.
+
+00:00:07.409 --> 00:00:12.341
+Pose-lui une question : il réfléchit, il te répond, et il s'allume sur le micro:bit !
+
+00:00:14.703 --> 00:00:15.897
+Voici l'appli.
+
+00:00:16.442 --> 00:00:18.372
+En haut, le visage du robot.
+
+00:00:18.918 --> 00:00:21.301
+Dessous, l'écran du micro:bit.
+
+00:00:21.847 --> 00:00:23.225
+Puis la conversation.
+
+00:00:23.771 --> 00:00:25.921
+En bas, tu écris ou tu parles.
+
+00:00:26.467 --> 00:00:28.507
+Ici, les commandes et les jeux.
+
+00:00:29.053 --> 00:00:31.988
+Et là, le bouton pour connecter le micro:bit.
+
+00:00:34.355 --> 00:00:36.775
+Ouvre le menu, puis l'onglet Config.
+
+00:00:37.320 --> 00:00:41.983
+Ici, tu choisis le cerveau du robot : Groq, Gemini, ou d'autres I A.
+
+00:00:41.768 --> 00:00:44.041
+Groq a déjà sa clé : tout est prêt !
+
+00:00:44.587 --> 00:00:49.017
+Le mode Démo, lui, marche sans Internet, avec des réponses toutes prêtes.
+
+00:00:51.367 --> 00:00:57.170
+Donne un nom à ton robot, et choisis sa personnalité : pirate, astronaute, ninja ou dinosaure.
+
+00:00:57.714 --> 00:01:01.740
+L'IA reçoit sa personnalité : elle change sa voix, et ses réponses !
+
+00:01:04.107 --> 00:01:06.269
+Que se passe-t-il quand tu poses une question ?
+
+00:01:06.827 --> 00:01:09.614
+Tu parles au micro, et ta voix devient du texte.
+
+00:01:10.160 --> 00:01:14.577
+L'appli envoie ta question par Internet à l'IA, avec la personnalité du robot.
+
+00:01:15.123 --> 00:01:18.964
+L'IA écrit une réponse courte, avec des commandes cachées entre crochets.
+
+00:01:19.510 --> 00:01:23.364
+Le robot lit la réponse à voix haute, et les commandes partent au micro:bit !
+
+00:01:25.727 --> 00:01:26.493
+Essaie !
+
+00:01:27.037 --> 00:01:29.212
+Demande : pourquoi le ciel est bleu ?
+
+00:01:29.758 --> 00:01:31.186
+Le robot réfléchit…
+
+00:01:31.094 --> 00:01:32.154
+et il te répond !
+
+00:01:32.699 --> 00:01:33.918
+Une autre question ?
+
+00:01:34.464 --> 00:01:36.761
+Appuie sur le micro, et parle-lui !
+
+00:01:39.115 --> 00:01:44.011
+Tu peux aussi cliquer sur une commande : content, chat, surpris, ou cool.
+
+00:01:44.555 --> 00:01:46.522
+Le micro:bit dessine l'image !
+
+00:01:48.879 --> 00:01:50.319
+Maintenant, on joue !
+
+00:01:50.863 --> 00:01:53.602
+Dans le quiz, c'est l'IA qui invente les questions.
+
+00:01:54.148 --> 00:01:57.279
+Penche le micro:bit à gauche pour A, ou à droite pour B.
+
+00:01:57.824 --> 00:01:58.712
+Bravo !
+
+00:02:01.091 --> 00:02:03.475
+Pour le micro:bit, ouvre MakeCode.
+
+00:02:04.031 --> 00:02:09.454
+Colle le code de Bit-Bot, ajoute le Bluetooth, puis glisse le fichier .hex sur le micro:bit.
+
+00:02:09.999 --> 00:02:10.679
+Prêt !
+
+00:02:13.039 --> 00:02:16.918
+Dans l'appli, clique sur Connecter, et choisis ton micro:bit.
+
+00:02:17.462 --> 00:02:21.071
+Un sourire s'affiche : ton robot et ton micro:bit sont connectés !
+
+00:02:23.451 --> 00:02:26.459
+L'appli est gratuite, et le livret de l'atelier aussi.
+
+00:02:27.004 --> 00:02:29.437
+À toi de poser tes questions à Bit-Bot !

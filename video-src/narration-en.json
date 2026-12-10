@@ -1,0 +1,60 @@
+{
+ "lang": "en",
+ "voice": "en-US-AndrewMultilingualNeural",
+ "rate": "+0%",
+ "pitch": "+30Hz",
+ "say": {
+  "micro:bit": "micro bit",
+  "MakeCode": "Make Code",
+  ".hex": "dot hex",
+  "Bit-Bot": "Bit Bot",
+  "AI": "A I",
+  "Groq": "Grok"
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "text": "Hello! Meet {robot}Bit-Bot, a robot with {ia}artificial intelligence. Ask it a {question}question: it {reflechit}thinks, it {repond}answers you, and it lights up the {mb}micro:bit!"
+  },
+  {
+   "id": "tour",
+   "text": "Here is the app. At the top, the robot's {visage}face. Below, the micro:bit {ecran}screen. Then the {conv}conversation. At the bottom, you {ecris}type or talk. Here, the {cmds}commands and games. And there, the button to {connect}connect the micro:bit."
+  },
+  {
+   "id": "reglages",
+   "text": "Open the {menu}menu, then the {config}Setup tab. Here, you pick the robot's {cerveau}brain: {groq}Groq, {gemini}Gemini, or other AIs. Groq already has its {cle}key: everything is ready! {demo}Demo mode works without the Internet, with ready-made answers."
+  },
+  {
+   "id": "perso",
+   "text": "Give your robot a {nom}name, and pick its {perso}personality: {pirate}pirate, {astro}astronaut, {ninja}ninja, or {dino}dinosaur. The AI {ia}receives its personality: it changes its voice, and its answers!"
+  },
+  {
+   "id": "parcours",
+   "text": "What happens when you ask a question? {micro}You talk into the mic, and your voice becomes {texte}text. The app {envoie}sends your question over the Internet to the {ia}AI, with the robot's personality. The AI {ecrit}writes a short answer, with {cmds}hidden commands in square brackets. The robot {lit}reads the answer out loud, and the commands {mb}go to the micro:bit!"
+  },
+  {
+   "id": "discuter",
+   "text": "Try it! Ask: {q}why is the sky blue? The robot {pense}thinks… and {repond}answers you! Another question? Press the {micro}mic, and {parle}speak to it!"
+  },
+  {
+   "id": "commandes",
+   "text": "You can also click a {cmds}command: {content}happy, {chat}cat, {surpris}surprised, or {cool}cool. The micro:bit {dessine}draws the picture!"
+  },
+  {
+   "id": "jeux",
+   "text": "Now, let's {joue}play! In the {quiz}quiz, the AI {invente}makes up the questions. Tilt the micro:bit {gauche}left for A, or {droite}right for B. {bravo}Well done!"
+  },
+  {
+   "id": "programme",
+   "text": "For the micro:bit, open {makecode}MakeCode. {colle}Paste the Bit-Bot code, add {bt}Bluetooth, then {glisse}drag the .hex file onto the micro:bit. {pret}Ready!"
+  },
+  {
+   "id": "connecter",
+   "text": "In the app, click {connect}Connect, and {choisis}pick your micro:bit. A {sourire}smile appears: your robot and your micro:bit are {amis}connected!"
+  },
+  {
+   "id": "outro",
+   "text": "The {appli}app is free, and so is the workshop {livret}booklet. Now it's your turn to {fin}ask Bit-Bot your questions!"
+  }
+ ]
+}

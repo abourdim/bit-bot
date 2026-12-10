@@ -1,0 +1,61 @@
+{
+ "lang": "ar",
+ "voice": "ar-SA-HamedNeural",
+ "rate": "+10%",
+ "pitch": "+30Hz",
+ "say": {
+  "micro:bit": "مايكروبِت",
+  "MakeCode": "مَيك كود",
+  "Bluetooth": "بلوتوث",
+  ".hex": "هِكس",
+  "Bit-Bot": "بِت بوت",
+  "Groq": "غروك",
+  "Gemini": "جيميني"
+ },
+ "scenes": [
+  {
+   "id": "intro",
+   "text": "مرحباً! هذا {robot}Bit-Bot، روبوت فيه {ia}ذكاء اصطناعي. اطرح عليه {question}سؤالاً: {reflechit}يفكّر، {repond}ويجيبك، ويُضيء شاشة {mb}micro:bit!"
+  },
+  {
+   "id": "tour",
+   "text": "هذا هو التطبيق. في الأعلى، {visage}وجه الروبوت. تحته، {ecran}شاشة micro:bit. ثم {conv}المحادثة. في الأسفل، {ecris}تكتب أو تتكلّم. هنا، {cmds}الأوامر والألعاب. وهناك، زر {connect}توصيل micro:bit."
+  },
+  {
+   "id": "reglages",
+   "text": "افتح {menu}القائمة، ثم تبويب {config}إعداد. هنا تختار {cerveau}عقل الروبوت: {groq}Groq، {gemini}أو Gemini، أو ذكاءً اصطناعياً آخر. Groq له {cle}مفتاحه مسبقاً: كل شيء جاهز! أما {demo}الوضع التجريبي، فيعمل بلا إنترنت، بأجوبة جاهزة."
+  },
+  {
+   "id": "perso",
+   "text": "أعطِ روبوتك {nom}اسماً، واختر {perso}شخصيّته: {pirate}قرصان، {astro}فضائي، {ninja}نينجا، {dino}أو ديناصور. {ia}يتلقّى الذكاء الاصطناعي شخصيّته: فيتغيّر صوته، وتتغيّر أجوبته!"
+  },
+  {
+   "id": "parcours",
+   "text": "ماذا يحدث عندما تطرح سؤالاً؟ {micro}تتكلّم في الميكروفون، فيصبح صوتك {texte}نصّاً. {envoie}يرسل التطبيق سؤالك عبر الإنترنت إلى {ia}الذكاء الاصطناعي، مع شخصيّة الروبوت. {ecrit}يكتب الذكاء الاصطناعي جواباً قصيراً، فيه {cmds}أوامر مخفيّة بين قوسين. {lit}يقرأ الروبوت الجواب بصوت عالٍ، {mb}وتذهب الأوامر إلى micro:bit!"
+  },
+  {
+   "id": "discuter",
+   "text": "جرّب! اسأل: {q}لماذا السماء زرقاء؟ {pense}يفكّر الروبوت… {repond}ثم يجيبك! سؤال آخر؟ اضغط على {micro}الميكروفون، {parle}وكلّمه!"
+  },
+  {
+   "id": "commandes",
+   "text": "يمكنك أيضاً الضغط على {cmds}أمر: {content}سعيد، {chat}قطة، {surpris}متفاجئ، {cool}أو رائع. {dessine}ترسم micro:bit الصورة!"
+  },
+  {
+   "id": "jeux",
+   "text": "والآن، {joue}نلعب! في {quiz}المسابقة، الذكاء الاصطناعي {invente}يخترع الأسئلة. أمِل micro:bit إلى {gauche}اليسار للجواب A، أو إلى {droite}اليمين للجواب B. {bravo}أحسنت!"
+  },
+  {
+   "id": "programme",
+   "text": "من أجل micro:bit، افتح {makecode}MakeCode. {colle}الصق كود Bit-Bot، وأضف {bt}Bluetooth، ثم {glisse}اسحب ملف .hex إلى micro:bit. {pret}جاهز!"
+  },
+  {
+   "id": "connecter",
+   "text": "في التطبيق، اضغط {connect}اتصل، {choisis}واختر micro:bit الخاصة بك. تظهر {sourire}ابتسامة: روبوتك و micro:bit {amis}متّصلان!"
+  },
+  {
+   "id": "outro",
+   "text": "{appli}التطبيق مجاني، {livret}وكتيّب الورشة أيضاً. والآن، {fin}دورك لتطرح أسئلتك على Bit-Bot!"
+  }
+ ]
+}

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ورشة «تحدّث مع روبوتك» · ذكاء اصطناعي و micro:bit · للطباعة</title>
+<link rel="icon" href="assets/logo-wdiy.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;600;700;800&family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@600;700&display=swap">
+<style>
+/* A4 booklet: one .page per sheet. Print from the browser (Ctrl+P), A4, margins "none", background graphics on. */
+@page{size:A4;margin:0}
+:root{
+  --ink:#1e1b4b; --soft:#5e6a90; --line:#cfd3ff; --sky:#eef0ff;
+  --orange:#6366f1; --blue:#4f46e5; --pink:#e83e8c; --purple:#7c5cff;
+  --green:#22c55e; --yellow:#facc15; --red:#ef4444; --case:#1f2440; --app:#0b1226;
+  --kid:"Baloo Bhaijaan 2","Comic Sans MS",system-ui,sans-serif; --ui:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{background:#8a93ad}
+body{margin:0;color:var(--ink);font:500 11.5pt/1.45 var(--ui);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:10mm auto;background:#fff;position:relative;overflow:hidden;padding:16mm 16mm 18mm;box-shadow:0 6px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
+@media print{html{background:#fff}.page{margin:0;box-shadow:none;break-after:page}.noprint{display:none!important}}
+.noprint{position:fixed;top:14px;right:14px;z-index:9;display:flex;gap:8px}
+.noprint a,.noprint button{font:700 14px var(--ui);background:var(--ink);color:#fff;border:0;border-radius:99px;padding:10px 18px;cursor:pointer;text-decoration:none}
+.noprint button{background:var(--orange)}
+
+/* page frame */
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6mm}
+.top img{height:13mm}
+.tag{font:800 8.5pt var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--orange);padding:1.4mm 3.4mm;border-radius:99px}
+.tag.blue{background:var(--blue)} .tag.s1{background:#16a34a} .tag.s2{background:var(--blue)} .tag.s3{background:var(--purple)}
+.foot{position:absolute;left:16mm;right:16mm;bottom:8mm;display:flex;justify-content:space-between;font:500 8.5pt var(--ui);color:var(--soft);border-top:1px solid var(--line);padding-top:2mm}
+h1,h2,h3{font-family:var(--kid);line-height:1.05;margin:0}
+h2{font-size:26pt;font-weight:800}
+h3{font-size:14pt;font-weight:800;margin:5mm 0 2mm}
+.eyebrow{font:800 9pt var(--ui);letter-spacing:.12em;text-transform:uppercase;margin-bottom:1mm}
+p{margin:0 0 2.5mm}
+.name{display:flex;gap:6mm;font:700 11pt var(--kid);margin:3mm 0 4mm}
+.name span{flex:1;border-bottom:1.5px dashed var(--soft);padding-bottom:1mm}
+.box{border:2px solid var(--line);border-radius:5mm;padding:4mm 5mm}
+.tip{background:var(--sky);border-radius:4mm;padding:3mm 4.5mm;font-size:10.5pt}
+.tip b{color:var(--orange)}
+.warn{background:#fdf2e3;border-inline-start:5px solid #d97706}
+.warn b{color:#b45309}
+.xp{background:#f1edff;border-inline-start:5px solid var(--purple)}
+.xp b{color:#5b3fd6}
+.kid{font-family:var(--kid);font-size:13.5pt;font-weight:600;line-height:1.3}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:5mm}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4mm}
+table{border-collapse:collapse;width:100%}
+th,td{border:1.5px solid var(--line);padding:2.2mm 3mm;text-align:start;vertical-align:top}
+th{background:var(--sky);font:800 10pt var(--ui)}
+.write{height:11mm}
+.num{font:800 10pt var(--mono)}
+.mono{font-family:var(--mono);font-variant-ligatures:none}
+.chk{display:inline-block;width:5mm;height:5mm;border:2px solid var(--ink);border-radius:1.2mm;vertical-align:-1mm;margin-inline-end:2mm}
+.emoji{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;line-height:1}
+ul{margin:0 0 2mm;padding-inline-start:5mm} li{margin:.6mm 0}
+/* denser pages (guide) */
+.dense{font-size:10pt;line-height:1.38}
+.dense h3{margin:3.5mm 0 1.5mm}
+.dense th,.dense td{padding:1.4mm 2.4mm}
+.dense .tip{padding:2.4mm 3.5mm;font-size:9.5pt}
+.dense .num{white-space:nowrap}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:1.5mm 5mm;padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;margin:0;padding-inline-start:7mm;position:relative}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:5mm;height:5mm;border-radius:50%;background:var(--purple);color:#fff;font:800 8pt/5mm var(--ui);text-align:center}
+
+/* the 5x5 LED screen, to colour in or printed lit */
+.g5{display:inline-grid;grid-template-columns:repeat(5,6.4mm);gap:1.4mm;background:var(--case);padding:2.6mm;border-radius:3mm;direction:ltr}
+.g5 i{width:6.4mm;height:6.4mm;border-radius:1mm;background:#fff;display:block}
+.g5.lit i{background:#4a2323}
+.g5.lit i.on{background:#ff3b30}
+.g5.md{grid-template-columns:repeat(5,5mm);gap:1.2mm;padding:2mm}
+.g5.md i{width:5mm;height:5mm}
+.g5.sm{grid-template-columns:repeat(5,4mm);gap:1mm;padding:1.8mm}
+.g5.sm i{width:4mm;height:4mm}
+/* app buttons, as they look in the Playground */
+.ab{display:inline-block;font:800 9.5pt var(--ui);color:#fff;background:var(--app);border-radius:2mm;padding:.8mm 2.6mm;white-space:nowrap}
+.ab.go{background:var(--green);color:#04210f}
+.chart{border-radius:3mm;background:var(--app);height:34mm;position:relative;overflow:hidden}
+.chart::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 6.5mm,#1e293b 6.5mm 6.8mm)}
+/* maze for the gamepad */
+.maze{display:inline-grid;grid-template-columns:repeat(6,12mm);border:2.5px solid var(--ink);direction:ltr}
+.maze i{width:12mm;height:12mm;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:16pt}
+.maze i.w{background:#c9cbd8}
+
+/* cover */
+.cover{background:linear-gradient(180deg,var(--sky),#fff 70%)}
+.cover h1{font-size:44pt;font-weight:800;line-height:.95;margin:2mm 0 3mm}
+.cover .box{font-size:10pt;padding:3mm 4.5mm}
+.badges{display:flex;gap:2mm;flex-wrap:wrap;margin:3mm 0 4mm}
+.badges span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:1mm 3mm;font:700 9pt var(--ui)}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{display:flex;gap:3mm;align-items:baseline;border-bottom:1px dotted var(--line);padding:.35mm 0}
+.toc li b{font-family:var(--kid);font-size:10.5pt}
+.toc li span{margin-inline-start:auto;color:var(--soft);font-size:9pt}
+.toc li.s{border:0;padding-top:1.2mm;font:800 8.5pt var(--ui);letter-spacing:.08em;text-transform:uppercase}
+
+/* certificate */
+.cert{border:3mm solid var(--orange);border-radius:8mm;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10mm;background:radial-gradient(circle at 50% 30%,#fff,var(--sky))}
+.cert h2{font-size:40pt;color:var(--orange)}
+.cert .line{width:70%;border-bottom:2px dashed var(--soft);height:14mm;margin:4mm auto}
+
+/* ---- Bit-Bot additions ---- */
+.cover{background:linear-gradient(180deg,#e3e6ff,#fff 70%)}
+.cover h1 span{color:var(--orange)}
+.shot{position:relative;border:1.2mm solid var(--ink);border-radius:3mm;overflow:hidden;background:#0f172a}
+.shot img{display:block;width:100%}
+.mk{position:absolute;border:.8mm solid #facc15;border-radius:1.6mm;box-shadow:0 0 0 .5mm var(--ink)}
+.nb{position:absolute;width:7mm;height:7mm;border-radius:50%;background:#facc15;border:.6mm solid var(--ink);font:800 10pt/5.6mm var(--ui);text-align:center;color:var(--ink)}
+.nbi{display:inline-block;width:6mm;height:6mm;border-radius:50%;background:#facc15;border:.5mm solid var(--ink);font:800 9pt/4.9mm var(--ui);text-align:center;margin-inline-end:2mm;vertical-align:middle}
+.cap{border-radius:2.5mm;display:block;width:100%;border:.6mm solid var(--ink)}
+.ledq{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
+.ledq div{text-align:center}
+.ledq span.w{display:block;border-bottom:1.5px dashed var(--soft);height:8mm;margin-top:1mm}
+.g5.ss{grid-template-columns:repeat(5,3mm);gap:.7mm;padding:1.4mm;border-radius:1.5mm}
+.g5.ss i{width:3mm;height:3mm;border-radius:.5mm}
+.cert{background:radial-gradient(circle at 50% 30%,#fff,#e3e6ff)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div class="noprint"><a href="./">التطبيق</a><button onclick="print()">اطبع</button></div>
+<section class="page cover">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag ">ورشة للطباعة</span></div></div>
+
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6mm">
+ <div style="flex:1">
+  <div class="eyebrow" style="color:var(--orange)">ورشة ذكاء اصطناعي و micro:bit V2 · مع تطبيق Bit-Bot</div>
+  <h1>تحدّث مع<br><span>روبوتك!</span></h1>
+  <p class="kid">Bit-Bot روبوت فيه <b>ذكاء اصطناعي</b>. تطرح عليه سؤالاً، كتابةً أو بصوتك: يرسله التطبيق إلى ذكاء اصطناعي، فيكتب جواباً، ويقرؤه الروبوت… وتُضيء micro:bit. يكتشف الأطفال كيف يجيب الذكاء الاصطناعي، وكيف نعطيه شخصيّة.</p>
+  <div class="badges"><span>من 8 إلى 12 سنة</span><span>3 حصص، ساعة لكل حصة</span><span>2–3 أطفال لكل حاسوب</span><span>بلا تركيب</span></div>
+ </div>
+ <div style="display:flex;flex-direction:column;align-items:center;gap:4mm;padding-top:2mm"><svg style="height:44mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><div style="display:flex;gap:3mm;align-items:center"><span class="g5 lit md"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><img src="assets/robot-wow.svg" style="height:16mm" alt=""></div></div>
+</div>
+<div class="grid2">
+ <div class="box"><h3 style="margin-top:0">سيتعلّم الأطفال</h3><ul><li>كيف يسافر السؤال إلى <b>الذكاء الاصطناعي</b> ويعود جواباً؛</li><li>أننا نستطيع إعطاء الذكاء الاصطناعي <b>شخصيّة</b> بتعليمة؛</li><li>أن الذكاء الاصطناعي قد <b>يخطئ</b>، فنتحقّق ممّا يقول؛</li><li>أن الحاسوب يستطيع <b>الاستماع</b> و<b>القراءة</b> بصوت عالٍ؛</li><li>أن يوصلوا التطبيق بـ <b>micro:bit</b> عبر البلوتوث، ويلعبوا بمستشعراتها.</li></ul></div>
+ <div class="box"><h3 style="margin-top:0">في هذا الكتيّب</h3><ul class="toc"><li><b>دليل المنشّط</b><span>p. 2</span></li><li><b>الحصص والإجابات</b><span>p. 3</span></li><li class="s">الحصة 1 · الروبوت وذكاؤه</li><li><b>1 · اكتشف التطبيق</b><span>p. 4</span></li><li><b>2 · عقل الروبوت</b><span>p. 5</span></li><li><b>3 · اطرح أسئلتك</b><span>p. 6</span></li><li><b>4 · من السؤال إلى الجواب</b><span>p. 7</span></li><li class="s">الحصة 2 · الروبوت و micro:bit</li><li><b>5 · الأوامر</b><span>p. 8</span></li><li><b>6 · البرنامج والبلوتوث</b><span>p. 9</span></li><li class="s">الحصة 3 · نلعب</li><li><b>7 · الألعاب</b><span>p. 10</span></li><li><b>الشهادة</b><span>p. 11</span></li></ul></div>
+</div>
+<div style="margin-top:auto;display:flex;gap:5mm;align-items:center" class="box">
+ <img src="share/qr-app.svg" style="height:22mm" alt="">
+ <div style="font-size:10pt;flex:1"><p><b>التطبيق:</b> <span class="ltr">abourdim.github.io/bit-bot</span></p><p style="margin:0"><b>فيديو الأطفال:</b> <span class="ltr">abourdim.github.io/bit-bot/videos/kids-ar.mp4</span></p></div>
+ <img src="share/qr-vid-ar.svg" style="height:22mm" alt="">
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 1</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag blue">للمنشّط</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">التحضير</div><h2>دليل المنشّط</h2>
+<div class="dense">
+<h3>المعدّات، لكل مجموعة</h3>
+<table><tr><th>ماذا</th><th>التفاصيل</th></tr><tr><td><b>حاسوب</b></td><td>Chrome أو Edge، متّصل بالإنترنت (للذكاء الاصطناعي). البلوتوث مفعّل. مكبّرات صوت أو سمّاعة.</td></tr><tr><td><b>ميكروفون</b></td><td>ميكروفون الحاسوب يكفي. السمّاعة بميكروفون تساعد في قاعة صاخبة.</td></tr><tr><td><b>micro:bit V2 واحدة</b></td><td>للحصّتين 2 و3: تعرض الصور وتعمل كذراع تحكّم.</td></tr><tr><td><b>كابل USB + بطاريات</b></td><td>الكابل لإرسال البرنامج؛ بطاريتان AAA للعب بلا سلك.</td></tr><tr><td><b>هذا الكتيّب</b></td><td>بطاقة لكل طفل، وأقلام.</td></tr></table>
+<h3>قبل الورشة (20 دقيقة)</h3>
+<ol class="steps"><li>افتح <b class="ltr">abourdim.github.io/bit-bot</b> في Chrome أو Edge (عنوان <b>https</b>، وإلا فلن يعمل الميكروفون).</li><li>تجاوز شاشات الترحيب (4 شاشات) واختر اللغة بالأعلام في الأعلى.</li><li>تحقّق من الذكاء الاصطناعي: القائمة ☰ ← <b>إعداد</b> ← مزود الذكاء الاصطناعي. <b>Groq</b> مختار، ومفتاحه موجود مسبقاً. الشارة في الأعلى تقول <b>Groq</b>.</li><li>اطرح سؤالاً («لماذا السماء زرقاء؟»): يجب أن يجيب الروبوت بصوت عالٍ. وإلا، ثبّت صوتاً في إعدادات الحاسوب.</li><li>زر <b>البرنامج</b> ← انسخ الكود ← الصقه في <b>makecode.microbit.org</b> (تبويب JavaScript)، وأضف الإضافة <b>bluetooth</b>، ثم إعدادات المشروع ← «No Pairing Required».</li><li>نزّل ملف <b>.hex</b> واسحبه إلى قرص MICROBIT، ثم جرّب: اتصل ← الأمر «سعيد».</li></ol>
+<div class="tip warn" style="margin-top:3mm"><b>عن الذكاء الاصطناعي:</b> كل سؤال يُرسَل عبر الإنترنت إلى الخدمة المختارة (Groq، Gemini…)، مع شخصيّة الروبوت. لا يكتب الأطفال اسم عائلتهم ولا عنوانهم ولا أي شيء شخصي. قد يخطئ الذكاء الاصطناعي: نتحقّق معاً. بلا إنترنت، يعطي الوضع <b>التجريبي</b> أجوبة جاهزة.</div>
+<h3>حلول سريعة</h3>
+<table><tr><th>المشكلة</th><th>الحل</th></tr><tr><td>الروبوت يجيب «رائع!» على كل شيء</td><td>إنه في الوضع التجريبي، أو توقّف الذكاء الاصطناعي عن الرد (أسئلة كثيرة دفعة واحدة). تحقّق من الإنترنت ومن المزوّد، وانتظر دقيقة.</td></tr><tr><td>الروبوت لا يتكلّم</td><td>ارفع الصوت. في Windows: الإعدادات ← الوقت واللغة ← الكلام، أضف صوتاً.</td></tr><tr><td>الميكروفون لا يعمل</td><td>Chrome أو Edge فقط، وصفحة https. اسمح بالميكروفون (الأيقونة يسار العنوان).</td></tr><tr><td>زر «اتصل» لا يجد أي لوحة</td><td>Chrome أو Edge (لا Safari ولا iPhone)، البلوتوث مفعّل، واللوحة عليها برنامج البطاقة 6.</td></tr></table>
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 2</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag blue">للمنشّط</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">التحضير</div><h2>الحصص الثلاث</h2>
+<div class="dense">
+<h3>الحصة 1 · الروبوت وذكاؤه (ساعة)</h3><table><tr><td class="num" style="width:16mm">0:00</td><td>فيديو الأطفال (دقيقتان). من تكلّم يوماً مع ذكاء اصطناعي؟</td></tr><tr><td class="num" style="width:16mm">0:10</td><td>البطاقة 1: نكتشف التطبيق. البطاقة 2: نختار العقل والشخصيّة.</td></tr><tr><td class="num" style="width:16mm">0:25</td><td>البطاقة 3: نطرح أسئلة ونقارن الشخصيّات.</td></tr><tr><td class="num" style="width:16mm">0:45</td><td>البطاقة 4: نرسم طريق السؤال ونجد الأوامر المخفيّة.</td></tr></table><h3>الحصة 2 · الروبوت و micro:bit (ساعة)</h3><table><tr><td class="num" style="width:16mm">0:00</td><td>البطاقة 5: الأوامر. كلمة، فصورة.</td></tr><tr><td class="num" style="width:16mm">0:20</td><td>البطاقة 6: البرنامج، ثم الاتّصال بالبلوتوث.</td></tr><tr><td class="num" style="width:16mm">0:40</td><td>نطرح الأسئلة من جديد: أوامر الذكاء الاصطناعي تُضيء micro:bit الحقيقية.</td></tr></table><h3>الحصة 3 · نلعب (ساعة)</h3><table><tr><td class="num" style="width:16mm">0:00</td><td>البطاقة 7: مسابقة يخترعها الذكاء الاصطناعي، بالفرق. نعدّ النقاط.</td></tr><tr><td class="num" style="width:16mm">0:25</td><td>المحقّق العلمي: ندفّئ micro:bit بين أيدينا.</td></tr><tr><td class="num" style="width:16mm">0:40</td><td>العرض: كل فريق يحاور روبوته. الشهادات.</td></tr></table>
+<h3>إجابات البطاقتين 4 و5</h3>
+<div style="display:flex;flex-wrap:wrap;gap:2mm 4mm;justify-content:center"><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>سعيد</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span><div style="font-size:9pt;margin-top:.8mm"><b>حزين</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>قطة</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>كلب</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>رائع</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>متفاجئ</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>نعسان</b></div></div><div style="text-align:center;width:20mm"><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><div style="font-size:9pt;margin-top:.8mm"><b>هاها</b></div></div></div>
+<p style="font-size:9pt;color:var(--soft);margin-top:1.5mm">الكلمات هي كلمات قائمة الأوامر في التطبيق.</p>
+<p style="font-size:9.5pt;margin-top:1.5mm">البطاقة 4: 1 ميكروفون ← 2 نصّ ← 3 الإنترنت ← 4 الذكاء الاصطناعي ← 5 جواب ← 6 صوت ← 7 بلوتوث. الأوامر المخفيّة: [wow] [dance] [happy].</p>
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 3</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">بطاقة 1</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">الحصة 1 · البطاقة 1</div><h2>اكتشف التطبيق</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<p class="kid">هذا تطبيق Bit-Bot. جِد كل جزء على شاشتك، وضع علامة عليه.</p>
+<div style="display:flex;gap:5mm;align-items:flex-start">
+ <div class="shot" style="flex:none;width:84mm"><img src="assets/captures/app-ar.jpg" alt=""><div class="mk" style="left:36.19047619047619%;top:10.444444444444445%;width:27.61904761904762%;height:31.88888888888889%"></div><div class="nb" style="left:calc(63.8095238095238% - 3.5mm);top:calc(10.444444444444445% - 3.5mm)">1</div><div class="mk" style="left:42.5%;top:43.22222222222222%;width:15.119047619047619%;height:18.11111111111111%"></div><div class="nb" style="left:calc(57.61904761904761% - 3.5mm);top:calc(43.22222222222222% - 3.5mm)">2</div><div class="mk" style="left:15.476190476190476%;top:64.44444444444444%;width:69.04761904761905%;height:35.333333333333336%"></div><div class="nb" style="left:calc(84.52380952380952% - 3.5mm);top:calc(64.44444444444444% - 3.5mm)">3</div><div class="mk" style="left:13.571428571428571%;top:92.11111111111111%;width:59.04761904761905%;height:7.222222222222221%"></div><div class="nb" style="left:calc(72.61904761904762% - 3.5mm);top:calc(92.11111111111111% - 3.5mm)">4</div><div class="mk" style="left:72.38095238095238%;top:92.44444444444444%;width:14.047619047619047%;height:6.666666666666667%"></div><div class="nb" style="left:calc(86.42857142857143% - 3.5mm);top:calc(92.44444444444444% - 3.5mm)">5</div><div class="mk" style="left:2.0238095238095237%;top:2.0%;width:13.095238095238097%;height:5.444444444444444%"></div><div class="nb" style="left:calc(15.119047619047619% - 3.5mm);top:calc(3.3333333333333335% - 3.5mm)">6</div></div>
+ <table style="flex:1"><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">1</span><b>الوجه</b><br><span style="font-size:9.5pt">يرمش بعينيه، ويُضيء عندما يتكلّم.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">2</span><b>شاشة micro:bit</b><br><span style="font-size:9.5pt">نسخة من أضواء اللوحة الـ25.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">3</span><b>المحادثة</b><br><span style="font-size:9.5pt">رسائلك، وأجوبة الروبوت.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">4</span><b>اكتب، تكلّم</b><br><span style="font-size:9.5pt">اكتب هنا، أو اضغط على الميكروفون.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">5</span><b>الأوامر والألعاب</b><br><span style="font-size:9.5pt">قائمة الكلمات السحرية، و3 ألعاب.</span></td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td><span class="nbi">6</span><b>اتصل</b><br><span style="font-size:9.5pt">لوصل التطبيق بـ micro:bit.</span></td></tr></table>
+</div>
+<h3>أسئلة</h3>
+<table><tr><td style="width:62%">ما اسم الروبوت في البداية؟</td><td class="write" style="height:9mm"></td></tr><tr><td style="width:62%">أي ذكاء اصطناعي مكتوب على الشارة في الأعلى؟</td><td class="write" style="height:9mm"></td></tr><tr><td style="width:62%">أي زر يفتح الألعاب؟</td><td class="write" style="height:9mm"></td></tr></table>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 4</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">بطاقة 2</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">الحصة 1 · البطاقة 2</div><h2>عقل الروبوت</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<div style="display:flex;gap:6mm;align-items:flex-start">
+ <div style="flex:none;width:52mm"><img class="cap" src="assets/captures/settings-ar.jpg" alt="" style=""></div>
+ <div style="flex:1"><ol class="steps" style="grid-template-columns:1fr;gap:2mm;"><li>افتح القائمة ☰، ثم تبويب <b>إعداد</b>.</li><li>في <b>مزود الذكاء الاصطناعي</b>، انظر أيّها مختار: إنه عقل الروبوت.</li><li><b>Groq</b> له مفتاحه مسبقاً: كل شيء جاهز.</li><li><b>تجريبي</b>: أجوبة جاهزة، بلا إنترنت.</li></ol>
+  <table style="margin-top:3mm"><tr><td style="width:55%">أي عقل مختار على شاشتك؟</td><td class="write" style="height:9mm"></td></tr></table></div>
+</div>
+<div style="display:flex;gap:6mm;align-items:center;margin-top:3mm">
+ <div style="flex:1"><ol class="steps" style="grid-template-columns:1fr;gap:2mm;"><li>القائمة ☰ ← تبويب <b>مرح</b>.</li><li>اكتب <b>اسم</b> روبوتك.</li><li>اختر <b>شخصيّته</b> من بين 12.</li></ol></div>
+ <div class="box" style="flex:1;display:flex;align-items:flex-end;gap:4mm;height:20mm"><b style="flex:1">اسم روبوتي:</b><svg style="height:14mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg></div>
+</div>
+<table style="margin-top:3mm"><tr><th>الشخصيّة</th><th>صوته وأجوبته…</th><th>المفضّلة عندي</th></tr><tr><td><b>المرح</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr><tr><td><b>القرصان</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr><tr><td><b>الفضائي</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr><tr><td><b>النينجا</b></td><td class="write" style="height:8mm"></td><td style="width:24mm"><span class="chk"></span></td></tr></table>
+<div class="tip" style="margin-top:3mm"><b>هل تعلم؟</b> الشخصيّة <b>تعليمة</b> تُرسَل إلى الذكاء الاصطناعي مع كل سؤال، مثلاً: <span class="ltr" style="font-family:var(--mono);font-size:9pt">You are a pirate robot! Say "Arrr!"</span> فيغيّر الذكاء الاصطناعي طريقة جوابه، ويغيّر التطبيق الصوت.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 5</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">بطاقة 3</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">الحصة 1 · البطاقة 3</div><h2>اطرح أسئلتك</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<ol class="steps" style="grid-template-columns:1fr;gap:2mm;grid-template-columns:1fr 1fr"><li>اكتب سؤالاً، ثم اضغط على السهم الأخضر (أو Enter).</li><li>يفكّر الروبوت… ثم يجيب بصوت عالٍ.</li><li>اضغط على <b>الميكروفون</b>، واسمح بالوصول، واطرح سؤالك بصوتك.</li><li>يكتب الروبوت ما قلته… ويجيبك!</li></ol>
+<p style="margin-top:3mm">جرّب: «لماذا السماء زرقاء؟»، «كم رجلاً للعنكبوت؟»، «احكِ لي نكتة»، «ما أكبر حيوان؟»</p>
+<table><tr><th>سؤالي</th><th>جواب الروبوت</th><th>صحيح؟</th></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr><tr><td class="write" style="height:12mm;width:38%"></td><td></td><td style="width:18mm"><span class="chk"></span></td></tr></table>
+<h3>السؤال نفسه، بشخصيّة أخرى</h3><p>اطرح السؤال نفسه بشخصيّتين. ما الذي يتغيّر؟</p>
+<table><tr><th>الشخصيّة</th><th>جوابه</th></tr><tr><td class="write" style="height:12mm;width:30%"></td><td></td></tr><tr><td class="write" style="height:12mm;width:30%"></td><td></td></tr></table>
+<div class="tip warn" style="margin-top:3mm"><b>انتبه:</b> قد <b>يخطئ</b> الذكاء الاصطناعي أو يختلق. إن بدا لك جواب غريباً، تحقّق في كتاب أو اسأل شخصاً بالغاً.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 6</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s1">بطاقة 4</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--orange)">الحصة 1 · البطاقة 4</div><h2>من السؤال إلى الجواب</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<p class="kid">ماذا يحدث عندما تطرح سؤالاً؟ اكتب الكلمة الصحيحة في كل خانة.</p>
+<p style="font-size:10pt">الكلمات: <b>الذكاء الاصطناعي</b> · <b>الميكروفون</b> · <b>البلوتوث</b> · <b>نصّ</b> · <b>جواب</b> · <b>صوت</b> · <b>الإنترنت</b></p>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;align-items:stretch"><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">1</span><span style="font-size:9.5pt">تتكلّم في…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">2</span><span style="font-size:9.5pt">يصبح صوتك…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">3</span><span style="font-size:9.5pt">يرسله التطبيق عبر…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">4</span><span style="font-size:9.5pt">إلى…، الذي يفكّر</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">5</span><span style="font-size:9.5pt">يكتب الذكاء الاصطناعي…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">6</span><span style="font-size:9.5pt">يقرؤه الروبوت بـ…</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box" style="padding:2.5mm 3mm;display:flex;flex-direction:column;gap:1.5mm"><div style="display:flex;gap:2mm;align-items:center"><span class="nbi">7</span><span style="font-size:9.5pt">تذهب الأوامر عبر… إلى micro:bit</span></div><div class="write" style="height:8mm;border-bottom:1.5px dashed var(--soft)"></div></div><div class="box center" style="display:flex;align-items:center;justify-content:center;gap:3mm"><svg style="height:16mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div></div>
+<h3>الأوامر المخفيّة</h3><p>يضيف الذكاء الاصطناعي أوامر بين قوسين مربّعين. لا يقرؤها الروبوت: بل يرسلها إلى micro:bit. ضع دائرة حولها!</p>
+<div class="box" style="font-size:13pt;line-height:1.6;padding:4mm 5mm"><b>آرّ! السماء زرقاء يا بحّار، لأن الشمس تبعثر اللون الأزرق في كل مكان! [wow] هيا نحتفل! [dance] [happy]</b></div>
+<table style="margin-top:3mm"><tr><td style="width:40%">ما يقوله الروبوت بصوت عالٍ:</td><td class="write" style="height:16mm"></td></tr></table>
+<div class="tip" style="margin-top:3mm"><b>هل تعلم؟</b> يطلب التطبيق من الذكاء الاصطناعي أجوبة <b>قصيرة</b> (جملة أو جملتان) مع أوامر بين قوسين. هذا مكتوب في التعليمة المرسلة مع كل سؤال.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 7</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s2">بطاقة 5</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">الحصة 2 · البطاقة 5</div><h2>الأوامر</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<div style="display:flex;gap:6mm;align-items:flex-start">
+ <div style="flex:none;width:44mm"><img class="cap" src="assets/captures/cmds-ar.jpg" alt="" style="max-height:118mm;object-fit:cover;object-position:top"></div>
+ <div style="flex:1">
+  <p class="kid" style="margin-top:0">افتح قائمة الأوامر (الزر بجانب خانة الرسالة). اضغط على كلمة: يقولها الروبوت، وترسم شاشة micro:bit صورة. إنها الكلمات نفسها التي يخفيها <b>الذكاء الاصطناعي</b> بين قوسين في أجوبته!</p>
+  <h3>أي كلمة رسمت هذه الصورة؟</h3><p>جرّب الأوامر، واكتب الكلمة الصحيحة تحت كل صورة.</p>
+  <div class="ledq"><div><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="w"></span></div><div><span class="g5 lit ss"><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span><span class="w"></span></div></div>
+ </div>
+</div>
+<div style="display:flex;gap:6mm;align-items:center;margin-top:4mm">
+ <div style="flex:1"><h3 style="margin-top:0">اخترع أمراً</h3><p>لوّن الأضواء، وأعطِ الأمر اسماً.</p><div class="name" style="margin:0"><span>اسمه:</span></div></div>
+ <span class="g5"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+</div>
+<div class="tip warn" style="margin-top:3mm"><b>انتبه:</b> بعض الأوامر <b>رسوم متحرّكة</b> (رقص، دوران، قفز…): انظر جيداً، الصورة تتحرّك!</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 8</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s2">بطاقة 6</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--blue)">الحصة 2 · البطاقة 6</div><h2>البرنامج والبلوتوث</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<div class="tip warn" style="margin-bottom:2mm">تحتاج micro:bit إلى برنامج Bit-Bot لتستقبل الأوامر. نأخذه من التطبيق: زر <b>البرنامج</b>.</div>
+<h3>1. البرنامج (مرّة واحدة)</h3>
+<table><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">1</td><td>في التطبيق، اضغط <b>البرنامج</b> ثم <b>Copy micro:bit Code</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">2</td><td>افتح <b>makecode.microbit.org</b> ← مشروع جديد.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">3</td><td>في الأعلى، انتقل من الكتل إلى <b>JavaScript</b>، والصق الكود.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">4</td><td>الترس ← الإضافات ← <b>bluetooth</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">5</td><td>الترس ← إعدادات المشروع ← <b>No Pairing Required</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td class="num" style="width:8mm">6</td><td>نزّل ملف <b>.hex</b> واسحبه إلى MICROBIT.</td></tr></table>
+<h3>2. الاتّصال</h3>
+<div style="display:flex;gap:5mm;align-items:center">
+ <table style="flex:1"><tr><td style="width:8mm"><span class="chk"></span></td><td>micro:bit مشغّلة، وعليها البرنامج.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>في التطبيق، اضغط <b>اتصل</b> في الأعلى.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>اختر «BBC micro:bit» من القائمة، ثم إقران.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>تتحوّل الشارة إلى <b>متصل</b>.</td></tr><tr><td style="width:8mm"><span class="chk"></span></td><td>افتح الأوامر واضغط «سعيد»: تبتسم micro:bit!</td></tr></table>
+ <div style="flex:none;display:flex;flex-direction:column;align-items:center;gap:3mm"><svg style="height:22mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><span class="g5 lit md"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div>
+</div>
+<h3>أسئلة</h3>
+<table><tr><td style="width:62%">ماذا تعرض micro:bit عندما تضغط «قطة»؟</td><td class="write" style="height:9mm"></td></tr><tr><td style="width:62%">ماذا يحدث إذا أطفأت micro:bit؟</td><td class="write" style="height:9mm"></td></tr></table>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 9</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"><span class="tag s3">بطاقة 7</span><img src="share/qr-app.svg" style="height:13mm" alt=""></div></div>
+
+<div class="eyebrow" style="color:var(--purple)">الحصة 3 · البطاقة 7</div><h2>الألعاب</h2><div class="name"><span>الاسم:</span><span>الفريق:</span></div>
+<div style="display:flex;gap:6mm;align-items:flex-start">
+ <div style="flex:none;width:40mm"><img class="cap" src="assets/captures/games-ar.jpg" alt="" style="max-height:84mm;object-fit:cover;object-position:top"></div>
+ <div style="flex:1"><p class="kid" style="margin-top:0">افتح الألعاب (الزر البرتقالي). يجب أن تكون micro:bit متّصلة: إنها ذراع التحكّم!</p>
+  <table class="dense"><tr><td style="width:36mm"><b>مسابقة الإمالة الذكية</b></td><td><b>يخترع الذكاء الاصطناعي</b> سؤالاً. أمِل micro:bit إلى <b>اليسار</b> للجواب A، وإلى <b>اليمين</b> للجواب B.</td></tr><tr><td style="width:36mm"><b>مستكشف المغامرة</b></td><td>يخترع الذكاء الاصطناعي قصة. هزّ اللوحة لتنظر حولك، وأمِلها لتختار.</td></tr><tr><td style="width:36mm"><b>المحقّق العلمي</b></td><td>تقيس micro:bit <b>الحرارة</b> أو <b>الضوء</b>، ويشرح الذكاء الاصطناعي. دفّئها بين يديك… وقِس من جديد!</td></tr></table>
+  <div style="display:flex;gap:4mm;align-items:center;justify-content:center;margin-top:3mm" class="ltr"><b>A</b><span class="g5 lit ss"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><span class="g5 lit ss"><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i></span><b>B</b></div></div>
+</div>
+<h3>نقاطي في المسابقة</h3>
+<table><tr><th style="width:8mm"></th><th>السؤال</th><th>جوابي (A أو B)</th><th>صحيح؟</th></tr><tr><td class="num">1</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr><tr><td class="num">2</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr><tr><td class="num">3</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr><tr><td class="num">4</td><td class="write" style="height:8mm"></td><td style="width:34mm"></td><td style="width:22mm"><span class="chk"></span></td></tr></table>
+<h3>قياساتي</h3>
+<table><tr><th>القياس</th><th>في البداية</th><th>بعد ذلك</th></tr><tr><td><b>الحرارة (°C)</b></td><td class="write" style="height:8mm"></td><td></td></tr><tr><td><b>الضوء (من 0 إلى 255)</b></td><td class="write" style="height:8mm"></td><td></td></tr></table>
+<div class="tip" style="margin-top:3mm"><b>هل تعلم؟</b> أسئلة المسابقة غير مكتوبة في أي مكان: <b>الذكاء الاصطناعي</b> يخترعها في كل جولة. وتحسّ micro:bit بالإمالة بفضل <b>مقياس التسارع</b>.</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 10</span></div>
+</section>
+<section class="page ">
+<div class="top"><img src="assets/logo-wdiy.svg" alt=""><div style="display:flex;gap:3mm;align-items:center"></div></div>
+
+<div class="cert">
+ <img src="assets/logo-wdiy.svg" style="height:30mm" alt="">
+ <div class="eyebrow" style="color:var(--soft);margin-top:5mm">شهادة</div>
+ <h2>صديق الروبوتات</h2>
+ <div class="kid">تحدّث مع روبوتك · ورشة ذكاء اصطناعي و micro:bit</div>
+ <div class="line"></div>
+ <p class="kid" style="max-width:130mm">أعطى روبوتاً عقلاً وشخصيّة، وطرح عليه أسئلة، وتتبّع طريق أجوبته، ووصله بـ micro:bit عبر البلوتوث.</p>
+ <div style="display:flex;gap:8mm;align-items:center;margin:5mm 0"><svg style="height:30mm" viewBox="0 0 300 330"><line x1="150" y1="14" x2="150" y2="46" stroke="#6366f1" stroke-width="6"/><circle cx="150" cy="14" r="12" fill="#6366f1"/>
+<rect x="10" y="44" width="280" height="276" rx="36" fill="#1e293b" stroke="#475569" stroke-width="6"/>
+<circle cx="98" cy="150" r="34" fill="#6366f1"/><circle cx="202" cy="150" r="34" fill="#6366f1"/><circle cx="88" cy="138" r="10" fill="#a5b4fc"/><circle cx="192" cy="138" r="10" fill="#a5b4fc"/>
+<rect x="90.0" y="232" width="120" height="22" rx="11" fill="#10b981"/></svg><span class="g5 lit md"><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class=""></i><i class=""></i><i class="on"></i><i class=""></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></span></div>
+ <div style="display:flex;gap:20mm;margin-top:6mm;font-size:10pt"><div><div class="line" style="width:50mm;height:8mm"></div>التاريخ</div><div><div class="line" style="width:50mm;height:8mm"></div>التوقيع</div></div>
+</div>
+<div class="foot"><span>Workshop DIY · abourdim.github.io/bit-bot</span><span>تحدّث مع روبوتك · ص 11</span></div>
+</section>
+</body>
+</html>
